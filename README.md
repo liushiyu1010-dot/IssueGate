@@ -38,7 +38,7 @@ IssueGate 接收一个公开 GitHub Issue URL，沿着有预算约束的单 Agen
 
 ## Architecture
 
-![IssueGate evidence-aware architecture](portfolio/issuegate-architecture.svg)
+![IssueGate evidence-aware architecture](portfolio/issuegate-architecture.png)
 
 架构图对应最新版网站的完整判断链：GitHub Issue → Observe / Plan / Retrieve / Assess / Decide → Hybrid RAG → Evidence Snapshot → Safety / Admission → Deterministic Guardrail → Human Review 或 Coding Agent。
 
