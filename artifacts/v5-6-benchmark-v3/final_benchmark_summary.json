@@ -1,0 +1,15 @@
+{
+  "cases": 22,
+  "route_accuracy": "14/22",
+  "tool_calls_total": 84,
+  "replans_total": 6,
+  "guardrail_downgrades": 1,
+  "ungrounded_citation_cases": 0,
+  "overdevelopment_cases": 0,
+  "unsupported_plan_cases": 0,
+  "p50_latency_ms": 77662,
+  "p95_latency_ms": 96111,
+  "input_tokens": 4337551,
+  "output_tokens": 821357,
+  "cost": "NOT_MEASURED"
+}

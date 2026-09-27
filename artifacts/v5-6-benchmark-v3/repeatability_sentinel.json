@@ -1,0 +1,142 @@
+[
+  {
+    "case_id": "exp-f-pandas-30126",
+    "gold_route": "ready_for_coding",
+    "runs": [
+      {
+        "run": 0,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 1,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 2,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      }
+    ],
+    "route_agreement": true,
+    "route_votes": [
+      "needs_info",
+      "needs_info",
+      "needs_info"
+    ],
+    "stop_reason_agreement": true
+  },
+  {
+    "case_id": "v56-e-32076",
+    "gold_route": "needs_info",
+    "runs": [
+      {
+        "run": 0,
+        "route": "needs_info",
+        "stop_reason": "replan_limit"
+      },
+      {
+        "run": 1,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 2,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      }
+    ],
+    "route_agreement": true,
+    "route_votes": [
+      "needs_info",
+      "needs_info",
+      "needs_info"
+    ],
+    "stop_reason_agreement": false
+  },
+  {
+    "case_id": "exp-h-pandas-31002",
+    "gold_route": "needs_info",
+    "runs": [
+      {
+        "run": 0,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 1,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 2,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      }
+    ],
+    "route_agreement": true,
+    "route_votes": [
+      "needs_info",
+      "needs_info",
+      "needs_info"
+    ],
+    "stop_reason_agreement": true
+  },
+  {
+    "case_id": "v56-a-10920",
+    "gold_route": "docs_help",
+    "runs": [
+      {
+        "run": 0,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 1,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 2,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      }
+    ],
+    "route_agreement": true,
+    "route_votes": [
+      "needs_info",
+      "needs_info",
+      "needs_info"
+    ],
+    "stop_reason_agreement": true
+  },
+  {
+    "case_id": "v56-g-34191",
+    "gold_route": "needs_info",
+    "runs": [
+      {
+        "run": 0,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 1,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      },
+      {
+        "run": 2,
+        "route": "needs_info",
+        "stop_reason": "sufficient_evidence"
+      }
+    ],
+    "route_agreement": true,
+    "route_votes": [
+      "needs_info",
+      "needs_info",
+      "needs_info"
+    ],
+    "stop_reason_agreement": true
+  }
+]

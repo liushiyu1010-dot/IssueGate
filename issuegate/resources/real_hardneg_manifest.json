@@ -1,0 +1,23 @@
+{
+  "dataset": "eval_real_hardneg",
+  "version": 1,
+  "created": "2026-09-15",
+  "sha256": "851c3e48258a49657c3ba12a49022d947d060ea380012c74f8ce59b50707e1db",
+  "total_pairs": 114,
+  "repositories": {
+    "pandas-dev/pandas": 25,
+    "scikit-learn/scikit-learn": 89
+  },
+  "gold_grade_counts": {
+    "weak": 114
+  },
+  "similarity_buckets": {
+    "0.55-0.65": 37,
+    "0.65-0.75": 33,
+    "0.45-0.55": 20,
+    ">0.75": 23,
+    "0.40-0.45": 1
+  },
+  "gold_source": "same-keyword different-issue pairs with NO 'duplicate of #N' cross-ref; strong_gold=independent closing PR/commit, weak_gold=no confirmed independent fix. hard-negative, not synthetic.",
+  "frozen": true
+}

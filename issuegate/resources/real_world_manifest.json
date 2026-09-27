@@ -1,0 +1,27 @@
+{
+  "dataset": "eval_real_world",
+  "version": 1,
+  "created": "2026-09-14",
+  "sha256": "c881e072c5dbcc6741a3858d979d564e9524e66d6e0aef1382f8657de02deabb",
+  "total_cases": 160,
+  "repositories": {
+    "pandas-dev/pandas": 89,
+    "pydantic/pydantic": 45,
+    "scikit-learn/scikit-learn": 19,
+    "huggingface/transformers": 7
+  },
+  "case_type_counts": {
+    "dup": 62,
+    "hardneg": 20,
+    "needsinfo": 30,
+    "feature": 23,
+    "question": 25
+  },
+  "gold_route_counts": {
+    "duplicate_review": 62,
+    "ready_for_coding": 20,
+    "needs_info": 78
+  },
+  "gold_source": "duplicate='duplicate of #N' marker; needs_info/feature via GitHub labels; hardneg=same-keyword-different-issue proxy (no duplicate cross-ref, may contain noise)",
+  "frozen": true
+}

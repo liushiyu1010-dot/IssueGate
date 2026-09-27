@@ -1,0 +1,28 @@
+.git
+.github
+.venv
+dist
+build
+runtime
+launcher
+tests
+artifacts
+docs
+scripts
+__pycache__
+**/__pycache__
+.pytest_cache
+*.pyc
+*.pyo
+*.db
+issuegate.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+IssueGate.exe
+
+# Keep the documented template available for operators without copying any
+# real local environment file into an image build context.
+!.env.example

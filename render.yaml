@@ -1,0 +1,39 @@
+# Render Blueprint for the IssueGate public demo.
+# The container serves both the portfolio UI and the FastAPI backend from one
+# origin.  Keep credentials in Render's secret environment rather than in this
+# repository.
+services:
+  - type: web
+    name: issuegate
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: ISSUEGATE_ENV
+        value: production
+      - key: ISSUEGATE_DATA_DIR
+        value: /var/data
+      - key: ISSUEGATE_EMBEDDING
+        value: none
+      - key: ISSUEGATE_DISABLE_DEEPSEEK_SECRET_FILE
+        value: "1"
+      - key: ISSUEGATE_RATE_LIMIT_PER_IP
+        value: "3"
+      - key: ISSUEGATE_RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: ISSUEGATE_MAX_CONCURRENT_ANALYSES
+        value: "2"
+      - key: DEEPSEEK_MODEL
+        value: deepseek-flash
+      - key: ISSUEGATE_MAX_ELAPSED_SECONDS
+        value: "600"
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 10
