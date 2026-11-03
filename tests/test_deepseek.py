@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import httpx
@@ -60,6 +61,31 @@ async def test_invalid_response_is_controlled_and_does_not_leak_key():
     assert "super-secret-key" not in str(caught.value)
 
 
+def test_default_synthesis_deadline_is_bounded_for_interactive_fallback():
+    client = DeepSeekClient("key")
+
+    assert client.stage_timeouts["retrieval"] == 30.0
+    assert client.stage_timeouts["synthesis"] == 100.0
+
+
+@pytest.mark.asyncio
+async def test_json_stage_timeout_is_recorded_when_outer_deadline_cancels_call():
+    class SlowCall(DeepSeekClient):
+        async def _call(self, *args, **kwargs):
+            await asyncio.sleep(0.03)
+            return "{}"
+
+    client = SlowCall("key")
+    client.stage_timeouts = {"retrieval": 0.02, "synthesis": 0.02}
+
+    with pytest.raises(ModelResponseError, match="总时限"):
+        await client._json_response("system", "user", "synthesis")
+
+    assert client.call_records[-1]["stage"] == "synthesis"
+    assert client.call_records[-1]["status"] == "deadline_exceeded"
+    assert client.call_records[-1]["deadline_seconds"] == 0.02
+
+
 @pytest.mark.asyncio
 async def test_slow_model_read_budget_and_timeout_not_restarted():
     calls = []
@@ -119,7 +145,11 @@ async def test_model_diagnostics_record_budget_usage_retry_and_response_identity
             return httpx.Response(503)
         return httpx.Response(200, json={
             "model": model, "choices": [{"finish_reason": "stop", "message": {"content": '{"ok":true}', "reasoning_content": "PRIVATE reasoning"}}],
-            "usage": {"prompt_tokens": 30, "completion_tokens": 80, "completion_tokens_details": {"reasoning_tokens": 60}},
+            "usage": {
+                "prompt_tokens": 30, "completion_tokens": 80,
+                "prompt_cache_hit_tokens": 12, "prompt_cache_miss_tokens": 18,
+                "completion_tokens_details": {"reasoning_tokens": 60},
+            },
         })
     client = DeepSeekClient("secret-key", model=model, transport=httpx.MockTransport(handler))
     await client._call("system", "user", stage="synthesis")
@@ -129,10 +159,66 @@ async def test_model_diagnostics_record_budget_usage_retry_and_response_identity
     assert record["attempts"] == 2
     assert record["requested_model"] == record["returned_model"] == model
     assert record["reasoning_tokens"] == 60
+    assert record["prompt_cache_hit_tokens"] == 12
+    assert record["prompt_cache_miss_tokens"] == 18
+    assert record["requested_at"].endswith("+00:00")
     assert record["finish_reason"] == "stop"
     assert len(record["input_sha256"]) == 64
     assert "secret-key" not in json.dumps(record)
     assert "PRIVATE" not in json.dumps(record)
+
+
+@pytest.mark.asyncio
+async def test_http_error_records_only_safe_provider_metadata():
+    response_body = {
+        "error": {
+            "type": "invalid_request_error",
+            "code": "unsupported_parameter",
+            "message": "PRIVATE issue text and secret-key",
+        },
+    }
+    client = DeepSeekClient(
+        "secret-key",
+        model="deepseek-v4-pro",
+        transport=httpx.MockTransport(lambda request: httpx.Response(400, json=response_body)),
+    )
+
+    with pytest.raises(ModelResponseError, match="HTTP 400"):
+        await client._call("private system prompt", "PRIVATE issue text", stage="synthesis")
+
+    assert client.call_records[-1]["status"] == "http_error"
+    assert client.call_records[-1]["http_status"] == 400
+    assert client.call_records[-1]["api_error_type"] == "invalid_request_error"
+    assert client.call_records[-1]["api_error_code"] == "unsupported_parameter"
+    serialized = json.dumps(client.call_records)
+    assert "secret-key" not in serialized
+    assert "PRIVATE issue text" not in serialized
+    assert "private system prompt" not in serialized
+
+
+@pytest.mark.asyncio
+async def test_failed_call_does_not_overwrite_previous_success_record():
+    calls = 0
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(503)
+        if calls == 2:
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]})
+        return httpx.Response(200, json={"choices": []})
+
+    client = DeepSeekClient("key", transport=httpx.MockTransport(handler))
+
+    await client._call("system", "first request", stage="retrieval")
+    with pytest.raises(ModelResponseError, match="choices"):
+        await client._call("system", "second request", stage="retrieval")
+
+    assert len(client.call_records) == 2
+    assert client.call_records[0]["output_chars"] == 2
+    assert "status" not in client.call_records[0]
+    assert client.call_records[1]["status"] == "invalid_response"
 
 
 @pytest.mark.asyncio
@@ -187,6 +273,7 @@ async def test_stage_deadline_cancels_keepalive_bytes_without_retry():
     assert len(requests) == 1
     assert closed
     assert client.call_records[-1]['status'] == 'deadline_exceeded'
+    assert client.call_records[-1]['requested_at'].endswith('+00:00')
     assert 'secret' not in json.dumps(client.call_records)
 
 
@@ -208,11 +295,11 @@ async def test_stage_deadline_includes_previous_retry_time():
     assert client.call_records[-1]['attempts'] == 2
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('wrapper', ['bom', 'fence', 'retry', 'control'])
+@pytest.mark.parametrize('wrapper', ['bom', 'fence', 'retry', 'control', 'empty'])
 async def test_synthesis_recovers_format_errors_without_changing_model(wrapper):
     document = {'decision':{'summary':'Review', 'category':'bug','disposition':'needs_info','priority':'P2','evidence_sufficiency':'partial'},'maintenance_plan':None,'reply_draft':'Check\nversion'}
     valid=json.dumps(document)
-    variants={'bom':'\ufeff'+valid,'fence':'```JSON\n'+valid+'\n```','retry':valid[:-3],'control':valid.replace('Check\\nversion','Check\nversion')}
+    variants={'bom':'\ufeff'+valid,'fence':'```JSON\n'+valid+'\n```','retry':valid[:-3],'control':valid.replace('Check\\nversion','Check\nversion'),'empty':'   '}
     seen=[]
     def handler(request):
         seen.append(json.loads(request.content))
@@ -222,9 +309,11 @@ async def test_synthesis_recovers_format_errors_without_changing_model(wrapper):
     issue=Issue(owner='a',repo='b',number=1,title='Bug',url='https://github.com/a/b/issues/1')
     result=await client.synthesize(issue,[],[])
     assert result.reply_draft=='Check\nversion'
-    assert len(seen)==(2 if wrapper=='retry' else 1)
+    assert len(seen)==(2 if wrapper in {'retry','empty'} else 1)
     assert all(x['model']=='deepseek-flash' for x in seen)
     assert all(x['messages'][1]['content']==seen[0]['messages'][1]['content'] for x in seen)
+    if wrapper in {'retry','empty'}:
+        assert '上次输出未通过 JSON 语法解析' in seen[1]['messages'][0]['content']
 
 
 @pytest.mark.asyncio

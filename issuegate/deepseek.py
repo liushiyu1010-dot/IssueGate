@@ -6,6 +6,7 @@ import logging
 import re
 import hashlib
 import time
+from datetime import datetime, timezone
 from typing import Callable, Literal
 
 import httpx
@@ -112,14 +113,19 @@ class DeepSeekClient:
         validator: Callable[[object], object] | None = None,
     ) -> object:
         # One regeneration shares the original stage deadline, not a fresh budget.
+        stage_started = time.perf_counter()
+        stage_requested_at = datetime.now(timezone.utc).isoformat()
+        first_stage_record = len(self.call_records)
         deadline = time.perf_counter() + self.stage_timeouts[stage]
         for generation in range(2):
             remaining = deadline - time.perf_counter()
             if remaining <= 0:
+                self._record_outer_deadline(stage, stage_started, stage_requested_at, first_stage_record)
                 raise ModelResponseError("模型结构化生成超过阶段总时限，请稍后重试")
             try:
                 content = await asyncio.wait_for(self._call(prompt, user_content, stage=stage), remaining)
             except asyncio.TimeoutError as exc:
+                self._record_outer_deadline(stage, stage_started, stage_requested_at, first_stage_record)
                 raise ModelResponseError("模型结构化生成超过阶段总时限，请稍后重试") from exc
             text = content.strip().lstrip("\ufeff").strip()
             fence = re.fullmatch(r"```(?:json)?\s*\n?([\s\S]*?)\s*```", text, flags=re.IGNORECASE)
@@ -162,6 +168,25 @@ class DeepSeekClient:
                     raise ModelResponseError(f"模型返回的{label}格式有误，自动重试后仍无法解析（第 {exc.lineno} 行，第 {exc.colno} 列）。请稍后重试。") from exc
                 prompt += "\n上次输出未通过 JSON 语法解析。请基于原始输入重新输出一个完整 JSON 对象；正确转义引号、反斜杠和换行，不加代码块或解释。保持原 Schema 与证据要求。"
         raise ModelResponseError("模型结构化生成失败")
+
+    def _record_outer_deadline(
+        self,
+        stage: str,
+        started: float,
+        requested_at: str,
+        first_stage_record: int,
+    ) -> None:
+        stage_records = [record for record in self.call_records[first_stage_record:] if record.get("stage") == stage]
+        if stage_records and stage_records[-1].get("status") == "deadline_exceeded":
+            return
+        self.call_records.append({
+            "stage": stage,
+            "requested_model": self.model,
+            "status": "deadline_exceeded",
+            "requested_at": requested_at,
+            "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            "deadline_seconds": self.stage_timeouts[stage],
+        })
 
     @staticmethod
     def _prompt_with_schema(prompt: str, model: type[BaseModel]) -> str:
@@ -225,6 +250,7 @@ class DeepSeekClient:
         if stage not in self.stage_timeouts:
             raise ValueError("Unknown model stage")
         started = time.perf_counter()
+        requested_at = datetime.now(timezone.utc).isoformat()
         attempt_state = {"attempts": 0}
         try:
             return await asyncio.wait_for(
@@ -235,6 +261,7 @@ class DeepSeekClient:
             self.call_records.append({
                 "stage": stage, "requested_model": self.model,
                 "status": "deadline_exceeded", "attempts": attempt_state["attempts"],
+                "requested_at": requested_at,
                 "elapsed_ms": int((time.perf_counter() - started) * 1000),
                 "deadline_seconds": self.stage_timeouts[stage],
             })
@@ -260,11 +287,14 @@ class DeepSeekClient:
             body["temperature"] = 0.1
         last_error: Exception | None = None
         started = time.perf_counter()
+        first_request_record = len(self.call_records)
+        requested_at = datetime.now(timezone.utc).isoformat()
         timeout = httpx.Timeout(connect=10, read=120, write=30, pool=10)
         async with httpx.AsyncClient(base_url=self.base_url, headers={"Authorization": f"Bearer {self.api_key}"}, timeout=timeout, transport=self.transport) as client:
             for attempt in range(2):
                 attempt_state["attempts"] = attempt + 1
                 try:
+                    requested_at = datetime.now(timezone.utc).isoformat()
                     response = await client.post("/chat/completions", json=body)
                     response.raise_for_status()
                     payload = response.json()
@@ -279,9 +309,12 @@ class DeepSeekClient:
                     record = {
                         "stage": stage, "requested_model": self.model,
                         "returned_model": payload.get("model"), "attempts": attempt + 1,
+                        "requested_at": requested_at,
                         "elapsed_ms": int((time.perf_counter() - started) * 1000),
                         "finish_reason": choice.get("finish_reason"),
                         "prompt_tokens": usage.get("prompt_tokens"),
+                        "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens"),
+                        "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens"),
                         "completion_tokens": usage.get("completion_tokens"),
                         "reasoning_tokens": details.get("reasoning_tokens") if isinstance(details, dict) else None,
                         "output_chars": len(content) if isinstance(content, str) else 0,
@@ -295,7 +328,7 @@ class DeepSeekClient:
                         raise ModelResponseError("DeepSeek 输出达到 token 上限而被截断，未作为完整方案返回")
                     if choice.get("finish_reason") not in (None, "stop"):
                         raise ModelResponseError("DeepSeek 未正常完成文本生成")
-                    if not isinstance(content, str) or not content.strip():
+                    if not isinstance(content, str):
                         raise ModelResponseError("DeepSeek response content is empty")
                     return content.strip()
                 except (httpx.HTTPError, ValueError, TypeError, ModelResponseError) as exc:
@@ -306,10 +339,83 @@ class DeepSeekClient:
                     if attempt == 0 and retryable:
                         continue
                     break
+        if last_error is not None:
+            self._record_request_failure(
+                stage, started, requested_at, attempt_state["attempts"], last_error, first_request_record
+            )
         if isinstance(last_error, ModelResponseError):
             raise last_error
         if isinstance(last_error, httpx.ReadTimeout):
             raise ModelResponseError("DeepSeek 模型响应等待超过 120 秒，调用超时，请稍后重试") from last_error
         if isinstance(last_error, httpx.HTTPStatusError):
-            raise ModelResponseError(f"DeepSeek HTTP {last_error.response.status_code}") from last_error
+            metadata = self._safe_provider_error_metadata(last_error.response)
+            detail = metadata.get("api_error_code") or metadata.get("api_error_type")
+            suffix = f" ({detail})" if detail else ""
+            raise ModelResponseError(f"DeepSeek HTTP {last_error.response.status_code}{suffix}") from last_error
         raise ModelResponseError("DeepSeek request failed") from last_error
+
+    def _record_request_failure(
+        self,
+        stage: str,
+        started: float,
+        requested_at: str,
+        attempts: int,
+        error: Exception,
+        first_request_record: int,
+    ) -> None:
+        if isinstance(error, httpx.HTTPStatusError):
+            status = "http_error"
+            record: dict[str, object] = {"http_status": error.response.status_code}
+            record.update(self._safe_provider_error_metadata(error.response))
+        elif isinstance(error, httpx.ReadTimeout):
+            status = "read_timeout"
+            record = {}
+        elif isinstance(error, httpx.TimeoutException):
+            status = "network_timeout"
+            record = {}
+        elif isinstance(error, ModelResponseError):
+            status = "invalid_response"
+            message = str(error)
+            record = {
+                "failure_reason": "output_truncated" if "截断" in message else "invalid_model_response",
+            }
+        else:
+            status = "request_error"
+            record = {"error_type": type(error).__name__}
+
+        current = self.call_records[-1] if len(self.call_records) > first_request_record else None
+        if (
+            isinstance(error, ModelResponseError)
+            and current is not None
+            and current.get("stage") == stage
+            and current.get("attempts") == attempts
+            and current.get("requested_at") == requested_at
+        ):
+            current.update({"status": status, **record})
+            return
+
+        self.call_records.append({
+            "stage": stage,
+            "requested_model": self.model,
+            "status": status,
+            "attempts": attempts,
+            "requested_at": requested_at,
+            "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            **record,
+        })
+
+    @staticmethod
+    def _safe_provider_error_metadata(response: httpx.Response) -> dict[str, object]:
+        try:
+            payload = response.json()
+        except (ValueError, TypeError):
+            return {}
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if not isinstance(error, dict):
+            return {}
+        metadata: dict[str, object] = {}
+        for source_key in ("type", "code"):
+            value = error.get(source_key)
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,80}", value):
+                metadata[f"api_error_{source_key}"] = value
+        return metadata

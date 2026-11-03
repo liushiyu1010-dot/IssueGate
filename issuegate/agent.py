@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import time
 from typing import Any, Protocol, TypedDict
@@ -10,10 +11,12 @@ from langgraph.graph import END, START, StateGraph
 from issuegate.agentic import decide_next, evaluate_evidence, query_rewrite
 from issuegate.clues import TechnicalClues, extract_clues, merge_clues
 from issuegate.confidence import calculate_confidence
-from issuegate.deepseek import ModelSchemaError, RetrievalPlan, SynthesisDraft
+from issuegate.deepseek import ModelResponseError, ModelSchemaError, RetrievalPlan, SynthesisDraft
 from issuegate.domain import AnalysisMode, AnalysisResult, AgentDecision, Evidence, Issue, Route
 from issuegate.guardrails import human_review_reasons, validate_grounding
 from issuegate.heuristics import analyze_issue, classify_issue
+
+logger = logging.getLogger(__name__)
 
 
 class AgentTools(Protocol):
@@ -50,7 +53,8 @@ class AgentState(TypedDict, total=False):
     eval_trace: list[dict[str, object]]
     retrieval_methods_used: list[str]
     needs_human_review: bool
-    schema_fallback: bool
+    planning_fallback: bool
+    synthesis_fallback: bool
 
 
 def _normalize_query(query: str) -> str:
@@ -151,7 +155,35 @@ class IssueGateAgent:
 
     async def _model_plan(self, state: AgentState) -> dict[str, Any]:
         started = time.perf_counter()
-        plan = await self.deepseek.plan_retrieval(state["issue"], state["clues"])
+        try:
+            plan = await self.deepseek.plan_retrieval(state["issue"], state["clues"])
+        except ModelResponseError as exc:
+            elapsed = int((time.perf_counter() - started) * 1000)
+            category = state["category"]
+            if category == "test_flake":
+                category = "bug"
+            tool = _replan_tool(category)
+            query = state["clues"].paths[0] if tool == "code" and state["clues"].paths else state["issue"].title
+            plan = RetrievalPlan(
+                category=category,
+                clues=state["clues"],
+                evidence_gaps=["DeepSeek 检索规划暂不可用"],
+                requested_tools=[tool],
+                queries=[query],
+                needs_retrieval=True,
+                retrieval_methods=["hybrid"],
+            )
+            logger.warning("DeepSeek retrieval planning unavailable; using deterministic retrieval (%s)", type(exc).__name__)
+            return {
+                "retrieval_plan": plan,
+                "category": category,
+                "planning_fallback": True,
+                "synthesis_fallback": True,
+                "warnings": [*state.get("warnings", []), "DeepSeek 检索规划暂不可用，已使用规则检索与规则分析；未生成模型维护方案"],
+                "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
+                "model_plan_ms": elapsed,
+                "llm_calls": state.get("llm_calls", 0) + 1,
+            }
         merged = merge_clues(state["clues"], plan.clues)
         duration_ms = int((time.perf_counter() - started) * 1000)
         return {"retrieval_plan": plan, "clues": merged, "category": plan.category, "model_latency_ms": duration_ms, "model_plan_ms": duration_ms, "llm_calls": state.get("llm_calls", 0) + 1}
@@ -241,6 +273,8 @@ class IssueGateAgent:
         }
 
     def _after_evaluate(self, state: AgentState) -> str:
+        if state.get("planning_fallback"):
+            return "synthesize"
         decision = state.get("agent_decision")
         if decision is not None:
             return "synthesize" if decision.decision == "stop" else "replan"
@@ -280,14 +314,26 @@ class IssueGateAgent:
         return {"retrieval_plan": new_plan, "replan_count": replan_count, "query_history": query_history, "tool_records": records}
 
     async def _deep_synthesize(self, state: AgentState) -> dict[str, Any]:
+        if state.get("synthesis_fallback"):
+            return {}
         started = time.perf_counter()
         try:
             draft = await self.deepseek.synthesize(state["issue"], state["evidence"], state.get("tool_records", []))
         except ModelSchemaError:
             elapsed = int((time.perf_counter() - started) * 1000)
             return {
-                "schema_fallback": True,
+                "synthesis_fallback": True,
                 "warnings": [*state.get("warnings", []), "DeepSeek 结构化输出连续两次未通过 Schema 校验，已切换为规则结果；未生成维护方案"],
+                "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
+                "llm_calls": state.get("llm_calls", 0) + 1,
+            }
+        except ModelResponseError as exc:
+            elapsed = int((time.perf_counter() - started) * 1000)
+            reason = str(exc)
+            logger.warning("DeepSeek synthesis unavailable; using rule-based analysis (%s)", reason)
+            return {
+                "synthesis_fallback": True,
+                "warnings": [*state.get("warnings", []), f"DeepSeek 本次未能生成可用的维护方案（{reason}），已切换为规则分析；结果未包含模型生成的维护方案"],
                 "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
                 "llm_calls": state.get("llm_calls", 0) + 1,
             }
@@ -297,7 +343,7 @@ class IssueGateAgent:
 
     @staticmethod
     def _after_synthesis(state: AgentState) -> str:
-        return "fallback" if state.get("schema_fallback") else "guardrail"
+        return "fallback" if state.get("synthesis_fallback") else "guardrail"
 
     async def _guardrail(self, state: AgentState) -> dict[str, Any]:
         draft = state["synthesis_draft"]
@@ -428,7 +474,7 @@ class IssueGateAgent:
         elapsed_ms = max(0, int((time.perf_counter() - state["started_at"]) * 1000))
         result = analyze_issue(state["issue"], state.get("evidence", []), state.get("tool_calls", 0), elapsed_ms)
         result.warnings.extend(warnings)
-        if state.get("schema_fallback"):
+        if state.get("synthesis_fallback"):
             result.analysis_mode = AnalysisMode.RULE_FALLBACK
             result.model_used = getattr(self.deepseek, "model", None)
             result.model_latency_ms = state.get("model_latency_ms", 0)
@@ -446,7 +492,8 @@ class IssueGateAgent:
             "issue_url": str(issue_url), "tool_calls": 0, "evidence": [], "warnings": [],
             "started_at": time.perf_counter(), "replan_count": 0, "query_history": [],
             "eval_trace": [], "retrieval_methods_used": [], "needs_human_review": False,
-            "schema_fallback": False,
+            "planning_fallback": False,
+            "synthesis_fallback": False,
         }
         try:
             state = await asyncio.wait_for(self.graph.ainvoke(initial_state), timeout=self.max_elapsed_seconds)
