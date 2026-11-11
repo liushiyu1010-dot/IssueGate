@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作台分析状态与固定画布回归检查</title>
+  <link rel="stylesheet" href="/ui/styles.css?regression=analysis-overflow-4" />
+  <script src="/ui/components.js" defer></script>
+  <script src="/ui/pages/detail.js" defer></script>
+  <script src="/ui/pages/workbench.js?regression=analysis-overflow" defer></script>
+  <style>
+    #regression-controls { position: fixed; z-index: 10000; top: 8px; left: 8px; display: flex; gap: 8px; align-items: center; max-width: calc(100vw - 16px); padding: 7px 10px; border: 1px solid #c7bfdc; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px #0002; }
+    #regression-controls button, #regression-notice button { min-height: 30px; padding: 4px 9px; border: 1px solid #c7bfdc; border-radius: 6px; background: #fff; color: #393653; cursor: pointer; font: 12px/1.3 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    #regression-controls button:hover, #regression-notice button:hover { background: #f4f0fc; }
+    #regression-result { max-width: min(520px, 55vw); font: 12px/1.4 monospace; white-space: pre-wrap; }
+    #regression-notice { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 1px solid #e2dcef; border-radius: 12px; background: #fff; color: #202431; box-shadow: 0 12px 36px #20243133; font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    #regression-notice::backdrop { background: rgb(32 36 49 / 28%); }
+    #regression-notice h2 { margin: 0 0 8px; font-size: 18px; }
+    #regression-notice p { margin: 0 0 18px; color: #596579; }
+    #regression-notice form { display: flex; justify-content: flex-end; }
+    @media (max-width: 820px) { #regression-controls { right: 8px; flex-wrap: wrap; } #regression-result { max-width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="application" data-density="comfortable">
+    <div class="workspace-frame">
+      <aside class="sidebar" aria-label="主导航">
+        <div class="sidebar-brand"><span class="brand-glyph" aria-hidden="true">IG</span><span><strong>IssueGate</strong><small>证据驱动的 Issue 分诊</small></span></div>
+        <p class="sidebar-kicker">工作区</p>
+        <nav class="primary-navigation"><button class="nav-item is-active" type="button"><span class="nav-label">工作台</span></button></nav>
+        <div class="sidebar-note"><strong>本机优先</strong><span>快照、收藏与备注保存在本机</span></div>
+      </aside>
+      <main class="main-content" id="main-content" tabindex="-1"></main>
+    </div>
+    <footer class="statusbar"><span>本地快照 · 先有证据，再生成结论</span><span>本地保存</span></footer>
+  </div>
+  <dialog id="regression-notice" aria-labelledby="regression-notice-title">
+    <h2 id="regression-notice-title">操作提示</h2>
+    <p id="regression-notice-message"></p>
+    <form method="dialog"><button type="submit">知道了</button></form>
+  </dialog>
+  <div id="regression-controls" aria-label="工作台布局回归检查">
+    <button id="simulate-invalid-url" type="button">模拟链接格式错误</button>
+    <button id="simulate-clipboard-error" type="button">模拟粘贴失败</button>
+    <button id="simulate-valid-url" type="button">模拟有效链接</button>
+    <button id="simulate-running-analysis" type="button">模拟在线分析中</button>
+    <button id="reset-layout" type="button">恢复初始状态</button>
+    <output id="regression-result" aria-live="polite">等待检查 · 默认、仅缩高、仅缩宽、缩小宽高、放大、恢复默认共六种尺寸</output>
+  </div>
+  <script>
+    window.addEventListener("load", () => {
+      const context = {
+        issueUrl: "",
+        serviceReady: true,
+        keyConfigured: true,
+        models: { models: [{ id: "deepseek-flash", name: "DeepSeek Flash", recommended: true }], message: "已读取当前模型目录。" },
+        embedding: { ready: false },
+        analyses: [{
+          analysis_id: "layout-regression-1",
+          title: "SqliteStore: nested-object equality filters raise ValueError",
+          repository: "pandas-dev/pandas",
+          issue_number: 8786,
+          analysis_mode: "deepseek",
+          evidence_count: 9,
+          route: "needs_more_information",
+        }],
+        error: "",
+        windowLayout: new URLSearchParams(window.location.search).get("layout") === "maximized" ? "maximized" : "windowed",
+      };
+      const main = document.getElementById("main-content");
+      const result = document.getElementById("regression-result");
+      const notice = document.getElementById("regression-notice");
+      const noticeTitle = document.getElementById("regression-notice-title");
+      const noticeMessage = document.getElementById("regression-notice-message");
+      const render = () => { main.innerHTML = window.IssueGatePages.workbench.render(context); };
+      const rect = (selector, root = document) => {
+        const element = root.querySelector(selector);
+        if (!element) return null;
+        const { top, right, bottom, left, width, height } = element.getBoundingClientRect();
+        return { top, right, bottom, left, width, height };
+      };
+      const round = (value) => Math.round(value * 100) / 100;
+      const roundedRect = (box) => box && Object.fromEntries(Object.entries(box).map(([key, value]) => [key, round(value)]));
+        const measure = () => Object.fromEntries([".workbench-page", ".workbench-grid", ".intake-panel", ".frozen-card", ".recent-panel", ".field-hint", ".parsed-repository", ".mode-picker", ".advanced-options", ".wb-analysis-flow", ".wb-mode-art", ".wb-example-art", ".intake-footer", ".intake-footer-note", '[data-action="start-analysis"]'].map((selector) => [selector, roundedRect(rect(selector, main))]));
+      const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const sameBounds = (before, after) => Boolean(before && after && ["top", "left", "width", "height"].every((key) => Math.abs(before[key] - after[key]) < 1));
+      const clearResult = () => { result.textContent = "正在测量…"; result.dataset.status = "running"; };
+      const report = (scenario, checks, before, after) => {
+        const passed = checks.every(([, ok]) => ok);
+        const rows = checks.map(([label, ok]) => `${ok ? "PASS" : "FAIL"}: ${label}`).join("\n");
+        result.textContent = `${passed ? "PASS" : "FAIL"} · ${scenario} · ${window.innerWidth}×${window.innerHeight}\n${rows}\nBefore: ${JSON.stringify(before)}\nAfter: ${JSON.stringify(after)}`;
+        result.dataset.status = passed ? "passed" : "failed";
+      };
+      const openNotice = (title, message) => {
+        noticeTitle.textContent = title;
+        noticeMessage.textContent = message;
+        if (!notice.open) notice.showModal();
+      };
+      const cardsClearOfRecent = (layout) => Boolean(layout[".intake-panel"] && layout[".frozen-card"] && layout[".recent-panel"] && layout[".intake-panel"].bottom <= layout[".recent-panel"].top + 1 && layout[".frozen-card"].bottom <= layout[".recent-panel"].top + 1);
+
+      render();
+      window.layoutRegressionBefore = measure();
+      document.getElementById("simulate-invalid-url").addEventListener("click", async () => {
+        clearResult();
+        context.issueUrl = "https://api.aixhan.com/v1";
+        context.error = "请输入正确的 GitHub Issue 一手链接。";
+        render();
+        openNotice("链接格式不正确", "请输入正确的 GitHub Issue 一手链接，例如 https://github.com/owner/repo/issues/123。");
+        await nextPaint();
+        const after = measure();
+        const inlineErrorCount = main.querySelectorAll(".inline-alert.alert-danger, .field-error").length;
+        report("无效链接提示", [
+          ["错误通过页面外对话框提示", notice.open && !main.contains(notice)],
+          ["工作台内没有错误提示行", inlineErrorCount === 0],
+          ["最近分析位置和尺寸不变", sameBounds(window.layoutRegressionBefore[".recent-panel"], after[".recent-panel"])],
+          ["上方卡片没有覆盖最近分析", cardsClearOfRecent(after)],
+        ], window.layoutRegressionBefore, after);
+      });
+      document.getElementById("simulate-clipboard-error").addEventListener("click", async () => {
+        clearResult();
+        context.issueUrl = "";
+        context.error = "剪贴板读取失败，请手动输入 GitHub Issue 链接。";
+        render();
+        openNotice("无法读取剪贴板", "请先输入正确的 GitHub Issue 一手链接，或检查剪贴板访问权限后重试。");
+        await nextPaint();
+        const after = measure();
+        const inlineErrorCount = main.querySelectorAll(".inline-alert.alert-danger, .field-error").length;
+        report("粘贴失败提示", [
+          ["错误通过页面外对话框提示", notice.open && !main.contains(notice)],
+          ["工作台内没有错误提示行", inlineErrorCount === 0],
+          ["最近分析位置和尺寸不变", sameBounds(window.layoutRegressionBefore[".recent-panel"], after[".recent-panel"])],
+          ["上方卡片没有覆盖最近分析", cardsClearOfRecent(after)],
+        ], window.layoutRegressionBefore, after);
+      });
+      document.getElementById("simulate-valid-url").addEventListener("click", async () => {
+        if (notice.open) notice.close();
+        clearResult();
+        context.issueUrl = "https://github.com/langchain-ai/langgraph/issues/8866";
+        context.running = false;
+        context.error = "";
+        render();
+        await nextPaint();
+        const after = measure();
+        const intake = after[".intake-panel"];
+        const footer = after[".intake-footer"];
+        const button = after['[data-action="start-analysis"]'];
+        const hint = after[".field-hint"];
+        const parsed = after[".parsed-repository"];
+        const startButton = main.querySelector('[data-action="start-analysis"]');
+        const hintAndParsedShareRow = Boolean(hint && parsed && Math.abs(hint.top - parsed.top) < 2 && hint.right <= parsed.left + 2);
+        const startButtonInside = Boolean(intake && button && button.top >= intake.top && button.left >= intake.left && button.right <= intake.right && button.bottom <= intake.bottom);
+        report("有效链接及开始分析按钮", [
+          ["仓库和 Issue 号已解析", Boolean(main.querySelector(".parsed-repository")?.textContent.includes("langchain-ai/langgraph") && main.querySelector(".parsed-repository")?.textContent.includes("8866"))],
+          ["输入提示与解析信息位于同一行", hintAndParsedShareRow],
+          ["开始分析按钮处于可用状态", Boolean(startButton && !startButton.disabled)],
+          ["底部操作区完整位于输入卡片内", Boolean(intake && footer && footer.top >= intake.top && footer.bottom <= intake.bottom)],
+          ["开始分析按钮完整位于输入卡片内", startButtonInside],
+          ["最近分析位置和尺寸不变", sameBounds(window.layoutRegressionBefore[".recent-panel"], after[".recent-panel"])],
+          ["上方卡片没有覆盖最近分析", cardsClearOfRecent(after)],
+        ], window.layoutRegressionBefore, after);
+      });
+      const simulateRunningAnalysis = async () => {
+        if (notice.open) notice.close();
+        clearResult();
+        context.issueUrl = "https://github.com/langchain-ai/langgraph/issues/8866";
+        context.running = false;
+        context.error = "";
+        render();
+        await nextPaint();
+        const before = measure();
+        context.running = true;
+        context.error = "";
+        render();
+        await nextPaint();
+        const after = measure();
+        const intake = after[".intake-panel"];
+        const grid = main.querySelector(".workbench-grid");
+        const columns = getComputedStyle(grid).gridTemplateColumns.trim().replace(/\s+/g, " ");
+        const actionButton = main.querySelector('.intake-footer [data-action="start-analysis"]');
+        const sameWorkbenchBounds = [".workbench-grid", ".intake-panel", ".frozen-card", ".recent-panel", ".mode-picker", ".advanced-options", ".wb-analysis-flow", ".wb-example-art", ".intake-footer"].every((selector) => sameBounds(before[selector], after[selector]));
+        const sameButtonBounds = sameBounds(before['[data-action="start-analysis"]'], after['[data-action="start-analysis"]']);
+        const fontSizes = {
+          heading: getComputedStyle(main.querySelector(".workbench-page h1")).fontSize,
+          mode: getComputedStyle(main.querySelector(".mode-option strong")).fontSize,
+          example: getComputedStyle(main.querySelector(".wb-example-title")).fontSize,
+        };
+        const expectedLayout = new URLSearchParams(window.location.search).get("layout") === "maximized" ? "maximized" : "windowed";
+        const expectedCanvasWidth = expectedLayout === "maximized"
+          ? Math.max(1624, main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) - parseFloat(getComputedStyle(main).paddingRight))
+          : 1624;
+        const mainOrigin = main.getBoundingClientRect().left + parseFloat(getComputedStyle(main).paddingLeft);
+        const canvasAnchored = Math.abs(after[".workbench-page"].left - mainOrigin) < 1;
+        report("在线分析进行中", [
+          [expectedLayout === "maximized" ? "最大化画布填满主内容区" : "普通窗口画布固定为 1624 CSS px", Boolean(after[".workbench-page"]?.width === expectedCanvasWidth)],
+          ["画布保持固定左侧锚点", canvasAnchored],
+          [expectedLayout === "maximized" ? "最大化双栏按原比例扩展" : "普通窗口保持 940px + 660px 双栏", expectedLayout === "maximized"
+            ? intake?.width >= 940 && after[".frozen-card"]?.width >= 660 && Math.abs((intake?.width || 0) / (after[".frozen-card"]?.width || 1) - 940 / 660) < 0.01
+            : columns === "940px 660px" && intake?.width === 940 && after[".frozen-card"]?.width === 660],
+          ["分析偏好保持双列、流程保持三列", getComputedStyle(main.querySelector(".mode-picker")).gridTemplateColumns.split(" ").length === 2 && getComputedStyle(main.querySelector(".wb-analysis-flow")).gridTemplateColumns.split(" ").length === 3],
+          ["工作台插图保持 220×136 CSS px", getComputedStyle(main.querySelector(".wb-example-art")).width === "220px" && getComputedStyle(main.querySelector(".wb-example-art")).height === "136px"],
+          ["标题、模式卡和示例标题字号保持固定", fontSizes.heading === "32px" && fontSizes.mode === "18px" && fontSizes.example === "20px"],
+          ["分析中按钮留在原底部位置且尺寸不变", Boolean(actionButton?.textContent.includes("分析中…") && actionButton.disabled && actionButton.getAttribute("aria-disabled") === "true" && sameButtonBounds)],
+          ["示例卡、偏好、模型和流程仍显示", ["frozen-card", "mode-picker", "advanced-options", "wb-analysis-flow"].every((selector) => getComputedStyle(main.querySelector("." + selector)).display !== "none")],
+          ["底部操作区和提示文字仍保留", Boolean(after[".intake-footer"] && after[".intake-footer-note"])],
+          ["状态切换没有改动两栏和其他模块位置", sameWorkbenchBounds],
+          ["没有插入单独的等待区域", main.querySelector(".analysis-progress") === null],
+          ["上方卡片没有覆盖最近分析", cardsClearOfRecent(after)],
+        ], before, { ...after, columns, fontSizes });
+      };
+      document.getElementById("simulate-running-analysis").addEventListener("click", simulateRunningAnalysis);
+      document.getElementById("reset-layout").addEventListener("click", async () => {
+        if (notice.open) notice.close();
+        context.issueUrl = "";
+        context.running = false;
+        context.error = "";
+        render();
+        await nextPaint();
+        window.layoutRegressionBefore = measure();
+        result.textContent = `基线已重置 · ${window.innerWidth}×${window.innerHeight}\n${JSON.stringify(window.layoutRegressionBefore)}`;
+        result.dataset.status = "baseline";
+      });
+      if (new URLSearchParams(window.location.search).get("auto") === "1") void simulateRunningAnalysis();
+    }, { once: true });
+  </script>
+</body>
+</html>

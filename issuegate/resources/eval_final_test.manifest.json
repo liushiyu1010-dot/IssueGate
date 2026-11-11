@@ -1,0 +1,35 @@
+{
+  "dataset": "eval_final_test",
+  "version": 1,
+  "created": "2026-09-14",
+  "sha256": "0be3ab116899914b87e91c02346c9fd177dd3c100f4e4a7f01527874341b504c",
+  "total_cases": 490,
+  "real_cases": 48,
+  "synthetic_cases": 442,
+  "case_type_counts": {
+    "realdup": 48,
+    "dup": 66,
+    "hardneg": 46,
+    "ready": 100,
+    "needsinfo": 80,
+    "doc": 60,
+    "feature": 50,
+    "boundary": 40
+  },
+  "gold_route_counts": {
+    "duplicate_review": 114,
+    "ready_for_coding": 146,
+    "needs_info": 170,
+    "docs_help": 60
+  },
+  "repositories": [
+    "acme/demo",
+    "pandas-dev/pandas"
+  ],
+  "time_range": {
+    "query_created_at": "2026-02-01T00:00:00Z",
+    "evidence_before": "2026-01-15T00:00:00Z"
+  },
+  "annotation_policy": "Real duplicate cases sourced from GitHub 'duplicate of #N' markers (pandas-dev/pandas 'duplicated'/'Duplicate Report' labels); all other categories are synthetic. Duplicate gold relation marked 'confirmed_duplicate' at annotation level, but the system may only ever output 'possibly_related' without a verified_duplicate marker.",
+  "frozen": true
+}

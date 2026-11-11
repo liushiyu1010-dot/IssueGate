@@ -1,0 +1,4 @@
+Verified live runtime files: 157
+Files fetched from the live container to repair local-source differences: 40
+Unlinked legacy download omitted: portfolio/downloads/IssueGate-Client-Source-v1.0.0.zip
+The full container file hash list, including the omitted legacy asset, is in SERVER_CONTAINER_APP_FILES.sha256.

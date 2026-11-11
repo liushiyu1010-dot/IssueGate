@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="baidu-site-verification" content="codeva-OTt6PdDBSk" />
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="mobile-viewport.js?v=20261027-portrait-canvas-v1"></script>
+<title>IssueGate — GitHub Issue 智能分诊与开发准入助手</title>
+<link href="styles.css?v=20261027-issue-validation-dialog-v2" rel="stylesheet"/>
+<link href="architecture-final.css" rel="stylesheet"/>
+<link href="home-reference.css?v=20261009-home-logo-v2" rel="stylesheet"/>
+<link href="demo-reference.css?v=20261012-readonly-lock-v1" rel="stylesheet"/>
+<link href="pricing.css?v=20261010-pricing-type-v1" rel="stylesheet"/>
+<link href="page-kicker.css?v=20261007-page-kicker-v1" rel="stylesheet"/>
+<link href="replay-template.css?v=20261012-replay-reference-restore-v2" rel="stylesheet"/>
+<link href="runtime-details.css?v=20261012-runtime-details-v2" rel="stylesheet"/>
+<link href="runtime-icons.css?v=20261012-runtime-details-v2" rel="stylesheet"/>
+<link href="evidence-list.css?v=20261012-online-evidence-v1" rel="stylesheet"/>
+<link href="evidence-icons.css?v=20261012-online-evidence-v1" rel="stylesheet"/>
+<link href="process-reference.css?v=20261011-discussion-layer-v2" rel="stylesheet"/>
+<link href="about-template.css?v=20261010-about-flow-width-v21" rel="stylesheet"/>
+<link href="brand.css?v=20261012-issuegate-logo-v3" rel="stylesheet"/>
+<link href="how-it-works.css?v=20261012-how-it-works-v2" rel="stylesheet"/>
+<link href="mobile-landscape.css?v=20261027-mobile-canvas-v1" rel="stylesheet"/>
+<link href="download.css?v=20261028-mobile-portrait-v1" rel="stylesheet"/>
+<link href="assets/issuegate-favicon.png" rel="icon" type="image/png"/>
+<meta content="在 Coding Agent 开始写代码之前，先查真实证据，判断 GitHub Issue 是否已经准备好进入开发。" name="description"/></head>
+<body>
+<nav aria-label="主导航" class="nav">
+<div class="nav-inner">
+<a class="logo" href="#home"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/></a>
+<div class="nav-links">
+<a data-nav="home" href="#home">首页</a>
+<a data-nav="demo" data-mode="live" href="#demo">在线分析</a>
+<a data-nav="pricing" href="#pricing">计费规则</a>
+<a data-nav="architecture" href="#architecture">系统架构</a>
+<a data-nav="about" href="#about">产品介绍</a>
+<a data-nav="download" href="#download">客户端下载</a>
+<a class="gh" data-gh="" hidden="">GitHub <span aria-hidden="true" class="icon-external"></span></a>
+</div>
+<a class="download-nav-cta" data-download-action aria-disabled="true" tabindex="-1" title="Windows 10/11 64位，下载 EXE 直接运行" aria-describedby="download-requirements-note">下载 Windows 客户端</a>
+</div>
+</nav>
+<!-- 首页 -->
+<main id="main-content"><section class="section active" id="home">
+<div class="home-native home-rebuild">
+<header class="home-hero home-rebuild-hero">
+<div class="home-hero-copy">
+<p class="home-kicker"><span class="home-kicker-mark" aria-hidden="true"></span>GitHub Issue 智能分诊</p>
+<h1>先看证据，<br/><em>再开始开发。</em></h1>
+<p class="home-deck">在 Coding Agent 动手前，<br class="home-deck-break"/>核验需求与代码依据。</p>
+<div class="home-cta cta"><a class="btn primary" data-mode="live" href="#demo">分析一个 Issue <span aria-hidden="true" class="icon-arrow"></span></a><a class="text-link" data-mode="replay" href="#demo">查看案例 <span aria-hidden="true" class="icon-arrow"></span></a></div>
+<p class="home-trust"><span class="home-lock" aria-hidden="true"></span>只读分析 · 人工确认</p>
+</div>
+<div class="hero-visual home-hero-visual home-rebuild-visual" role="img" aria-label="源码、文档和历史 Issue 证据汇总到开发前检查">
+<svg class="hero-canvas-contours" aria-hidden="true" viewBox="0 0 10 10"><path d="M1 5c2-4 6-4 8 0-2 4-6 4-8 0Z"/></svg>
+<div class="evidence-stack home-evidence-card">
+<span class="evidence-stack-label"><span class="evidence-stack-label-main">功能示意</span><span class="evidence-stack-label-sr">来源证据</span></span>
+<article class="evidence-sheet evidence-sheet-code hero-evidence-node code"><div class="sheet-heading"><span class="evidence-sheet-icon">&lt;/&gt;</span><strong>源码</strong></div><div class="sheet-code-lines"><i></i><i class="indent"></i><i class="short"></i><i class="indent violet"></i><i></i></div></article>
+<article class="evidence-sheet evidence-sheet-doc hero-evidence-node"><div class="sheet-heading"><span class="evidence-sheet-icon evidence-doc-icon">▤</span><strong>文档</strong></div><div class="sheet-doc-lines"><i></i><i></i><b></b><i class="short"></i></div></article>
+<article class="evidence-sheet evidence-sheet-history hero-evidence-node"><div class="sheet-heading"><span class="evidence-sheet-icon">↗</span><strong>历史 Issue</strong></div><div class="sheet-history-lines"><span><b></b><i></i></span><span><b></b><i class="short"></i></span><span><b></b><i></i></span><span><b></b><i class="tiny"></i></span></div></article>
+</div>
+<div class="admission-card hero-ready-card home-preflight-card">
+<div class="admission-card-head"><span aria-hidden="true" class="gate-mark brand-mark"></span><strong>开发前检查</strong><small>只读</small></div>
+<span class="admission-card-label">准入清单</span>
+<ul class="admission-list">
+<li><span class="admission-checkbox" aria-hidden="true"></span><span>需求是否清楚</span></li>
+<li><span class="admission-checkbox" aria-hidden="true"></span><span>证据能否核对</span></li>
+<li><span class="admission-checkbox" aria-hidden="true"></span><span>结果如何验证</span></li>
+<li class="admission-warning"><span class="admission-warning-icon" aria-hidden="true">!</span><span>需要补充信息</span></li>
+</ul>
+</div>
+</div>
+</header>
+
+<section class="home-case" aria-labelledby="home-case-title">
+<div class="home-section-heading"><div><p class="home-section-kicker"><span aria-hidden="true"></span>真实案例</p><h2 id="home-case-title">看看一次真实的判断。</h2></div><a class="home-section-link" data-mode="replay" href="#demo">公开 Issue · 冻结回放</a></div>
+<div class="decision-record home-case-record">
+<div class="decision-record-label">DECISION RECORD / 01</div>
+<div class="home-signal-rail" aria-hidden="true"><span class="home-signal-node signal-input"></span><span class="home-signal-link"></span><span class="home-signal-node signal-evidence"></span><span class="home-signal-link"></span><span class="home-signal-node signal-policy"></span></div>
+<div class="decision-grid">
+<article class="decision-column decision-issue"><span class="decision-stage">01 / 问题</span><div class="issue-repo"><span class="github-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></span>pandas-dev / pandas <b>#58296</b></div><h3>BUG: groupby sort issue<br/>when using rolling</h3><p>有相关线索，是否已具备开发依据？</p><a class="decision-muted-link" href="#demo" data-mode="replay">问题描述 · 讨论上下文</a></article>
+<article class="decision-column decision-evidence"><span class="decision-stage">02 / 证据</span><div class="evidence-total"><strong>09</strong><span>条证据</span></div><div class="evidence-counts" aria-label="证据分类数量"><span><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c0-3.1-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"></path></svg></b><small>Issue<br/><strong>01</strong></small></span><span><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5h14v10H9l-4 3v-3H5z"></path><path d="M8.5 9.5h7M8.5 12.5h4.5"></path></svg></b><small>评论<br/><strong>03</strong></small></span><span><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5M13 5l-2 14"></path></svg></b><small>源码<br/><strong>03</strong></small></span><span><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"></path></svg></b><small>文档<br/><strong>02</strong></small></span></div><dl class="evidence-checks"><div><dt>解释问题</dt><dd class="ok"><i></i>足够</dd></div><div><dt>支持开发</dt><dd class="warn"><i></i>不足</dd></div></dl></article>
+<article class="decision-column decision-verdict"><span class="decision-stage">03 / 判断</span><div class="verdict-title"><span aria-hidden="true">!</span><h3>需要补充信息</h3></div><code>needs_info</code><p>缺少可执行的修改依据与验证条件。</p><div class="verdict-rule"></div><p>先补齐依据，再评估开发。</p><a class="decision-action" data-mode="replay" href="#demo">查看完整判断 <span aria-hidden="true" class="icon-arrow"></span></a></article>
+</div>
+<div class="metrics-strip home-metrics"><span class="metrics-label">冻结样本评测</span><div><strong>22</strong><span>人工核验 Issue</span></div><div><strong>92.9%</strong><span>needs_info 路由准确率 <small>（13 / 14）</small></span></div><div><strong>5 / 5</strong><span>重复运行结论一致</span></div><a href="#evaluation">查看评测 <span aria-hidden="true" class="icon-arrow"></span></a></div>
+</div>
+</section>
+
+<section class="home-process flow" aria-labelledby="home-process-title">
+<header class="home-process-heading process-heading">
+  <div class="process-heading-copy">
+    <h2 class="process-heading-title" id="home-process-title">从问题到下一步建议。</h2>
+    <p class="process-heading-subtitle">三个步骤，看清开发前需要确认什么。</p>
+  </div>
+  <p class="process-readonly"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span>只读分析</span><i aria-hidden="true"></i><span>人工确认</span></p>
+</header>
+
+<div aria-label="Issue 上下文、证据引用、开发前检查" class="process-visual-flow">
+  <svg aria-hidden="true" class="process-visual-arrow process-visual-arrow-one" viewBox="0 0 72 36"><path d="M2 18h66m-12-11 11 11-11 11"/></svg>
+  <svg aria-hidden="true" class="process-visual-arrow process-visual-arrow-two" viewBox="0 0 72 36"><path d="M2 18h66m-12-11 11 11-11 11"/></svg>
+
+  <article aria-labelledby="process-issue-title" class="process-visual-stage process-issue-stage">
+    <article class="issue-context-card">
+      <header class="process-card-heading">
+        <svg aria-hidden="true" class="process-github-icon" viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+        <h3 id="process-issue-title">Issue 上下文</h3>
+        <span class="process-read-chip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>只读</span>
+      </header>
+      <a class="issue-context-link" href="https://github.com/vercel/next.js/issues/56283" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>GitHub Issue 链接</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></a>
+      <h4>问题描述与讨论上下文</h4>
+      <p class="issue-context-meta"><span>公开 Issue</span><i aria-hidden="true"></i><span>只读获取</span></p>
+      <div aria-hidden="true" class="issue-context-skeleton"><i></i><i></i></div>
+      <blockquote>读取问题描述与讨论，识别需要补充的信息。</blockquote>
+    </article>
+    <aside aria-label="讨论上下文摘要" class="discussion-context-card">
+      <h4>讨论上下文</h4>
+      <div aria-hidden="true" class="discussion-lines"><span><i></i><b></b><b></b></span><span><i></i><b></b><b></b></span><span><i></i><b></b></span></div>
+    </aside>
+  </article>
+
+  <article aria-labelledby="process-evidence-title" class="process-visual-stage process-evidence-stage">
+    <section class="evidence-reference-panel">
+      <header class="process-card-heading">
+        <svg aria-hidden="true" class="process-document-icon" viewBox="0 0 24 24"><path d="M6 3.5h8l5 5v12H6zM14 3.5v5h5M9 13h7M9 17h7"/></svg>
+        <h3 id="process-evidence-title">证据引用</h3>
+      </header>
+      <div class="evidence-reference-list">
+        <article class="evidence-reference-row">
+          <span aria-hidden="true" class="evidence-row-icon"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg></span>
+          <div><h4>源码</h4><p>packages/next/src/client/router.ts</p><small>router.refresh() ...</small></div>
+          <svg aria-hidden="true" class="process-external-icon" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+        </article>
+        <article class="evidence-reference-row">
+          <span aria-hidden="true" class="evidence-row-icon"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg></span>
+          <div><h4>文档</h4><p>Next.js App Router · 数据获取</p><small>revalidating data ...</small></div>
+          <svg aria-hidden="true" class="process-external-icon" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+        </article>
+        <article class="evidence-reference-row">
+          <span aria-hidden="true" class="evidence-row-icon"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6-6.5a3.5 3.5 0 0 1 0 6.8m4 4.2a3.5 3.5 0 0 1 2 3.2V20"/></svg></span>
+          <div><h4>历史讨论</h4><p>#56283 · 3 条相关讨论</p><small>Maintainer: 这是预期行为 ...</small></div>
+          <svg aria-hidden="true" class="process-external-icon" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+        </article>
+      </div>
+    </section>
+    <aside class="code-evidence-card">
+      <blockquote>在切换路由时会触发 router.refresh() 用于重新获取服务端数据。</blockquote>
+      <div class="code-evidence-snippet"><strong>router.ts</strong><pre><code><span><i>124</i>if (shouldRefresh) {</span><b><i>125</i>router.refresh()</b><span><i>126</i>}</span></code></pre></div>
+    </aside>
+  </article>
+
+  <article aria-labelledby="process-preflight-title" class="process-visual-stage process-admission-stage">
+    <section class="preflight-panel">
+      <header class="process-card-heading">
+        <span aria-hidden="true" class="process-gate-icon"><span class="brand-mark"></span></span>
+        <h3 id="process-preflight-title">开发前检查</h3>
+        <span class="process-read-chip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>只读</span>
+      </header>
+      <ul class="preflight-checklist">
+        <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5h8l5 5v12H6zM14 3.5v5h5M9 13h7M9 17h4"/></svg><span>需求是否清楚</span><b class="preflight-status is-complete" aria-label="已确认"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></b></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13.5 13.5 10m-6.2 6.2-1.1 1.1a3.2 3.2 0 0 1-4.5-4.5l4-4a3.2 3.2 0 0 1 4.5 0m3.6 4.2 1.1-1.1a3.2 3.2 0 0 1 4.5 4.5l-4 4a3.2 3.2 0 0 1-4.5 0"/></svg><span>证据能否核对</span><b class="preflight-status is-complete" aria-label="已确认"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></b></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 3 1 5-5 9a2.5 2.5 0 0 0 2.2 3.7h9.6A2.5 2.5 0 0 0 19 17l-5-9 1-5M8 8h8M9 16h6"/></svg><span>结果如何验证</span><b class="preflight-status is-pending" aria-label="待确认"><i></i></b></li>
+        <li class="preflight-needs-info"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg><span>需要补充信息</span><b aria-hidden="true">›</b></li>
+      </ul>
+    </section>
+    <aside class="manual-confirm-card">
+      <h4><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 20v-1.5a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5V20"/></svg>人工确认</h4>
+      <span><i aria-hidden="true"></i><b aria-hidden="true"></b></span>
+      <span><i aria-hidden="true"></i><b aria-hidden="true"></b></span>
+    </aside>
+  </article>
+</div>
+
+<ol class="process-steps home-three-steps">
+  <li class="process-step"><div class="process-copy"><span class="process-index">01</span><h3>提交问题</h3><p>输入公开 GitHub Issue。<br/>读取描述与讨论，识别缺失信息。</p><span class="process-tag">需求与上下文</span></div></li>
+  <li class="process-step"><div class="process-copy"><span class="process-index">02</span><h3>核验证据</h3><p>交叉核对源码、文档与历史讨论。<br/>让每个判断都能回到来源。</p><span class="process-tag">检索与引用</span></div></li>
+  <li class="process-step"><div class="process-copy"><span class="process-index">03</span><h3>确认下一步</h3><p>检查准入条件，再由维护者确认。<br/>证据不足先补充，结论保留边界。</p><span class="process-tag">规则与人工确认</span></div></li>
+</ol>
+</section>
+
+<footer class="home-footer"><div class="brand-lockup"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/></div><div class="home-final-cta"><a class="btn compact" data-mode="live" href="#demo">分析一个 Issue <span aria-hidden="true" class="icon-arrow"></span></a><span>© 2026</span></div></footer>
+</div>
+</section>
+<section class="section" id="demo">
+<section aria-label="示例回放概览" class="replay-template" id="replay-template" hidden>
+<div class="replay-template-hero">
+<div class="replay-hero-copy">
+<div class="replay-template-kicker"><span>EXAMPLE REPLAY</span><i aria-hidden="true"></i><strong>示例回放</strong></div>
+<h1>这个 Issue，<br/><em>是否具备开发条件？</em></h1>
+<p>从问题线索到开发准入，完整回放一次有据可循的判断。</p>
+<div class="replay-hero-pills" aria-label="回放特点"><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/></svg></i>真实冻结案例</span><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg></i><b id="replay-evidence-total">9</b> 条可追溯证据</span><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></i>只读回放</span></div>
+<div class="replay-hero-actions"><button class="btn primary" id="replay-start" type="button">开始回放 <span aria-hidden="true">↓</span></button><a class="text-link" href="#demo" id="replay-issue-link" target="_blank" rel="noopener noreferrer">查看原始 Issue <span aria-hidden="true" class="icon-external"></span></a></div>
+</div>
+<div aria-hidden="true" class="replay-hero-art">
+<img class="replay-hero-art-reference" src="assets/replay-hero-art.png" alt=""/>
+<div class="replay-art-grid"></div><div class="replay-art-pencil">Evidence<br/>leads to<br/>better decisions.</div>
+<div class="replay-art-file"><small>CASE FILE</small><b id="replay-art-case-number">#50296</b><span id="replay-art-case-repository">pandas-dev / pandas</span><strong>证据已找到<br/>条件待补齐</strong><em><i>!</i> needs_info</em></div>
+<div class="replay-art-float replay-art-issue"><span><svg viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></span><b>Issue<br/><strong id="replay-art-issue-count">01</strong></b><i></i></div>
+<div class="replay-art-float replay-art-code"><span><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5M13 5l-2 14"/></svg></span><b>源码<br/><strong id="replay-art-code-count">03</strong></b><i></i></div>
+<div class="replay-art-float replay-art-comment"><span><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-4 3v-3H4z"/><path d="M8 10h8M8 13h5"/></svg></span><b>评论<br/><strong id="replay-art-comment-count">03</strong></b><i></i></div>
+<div class="replay-art-float replay-art-doc"><span><svg viewBox="0 0 24 24"><path d="M4 5.5c3-.8 5.7-.2 8 1.4v13c-2.3-1.6-5-2.2-8-1.4zM20 5.5c-3-.8-5.7-.2-8 1.4v13c2.3-1.6 5-2.2 8-1.4z"/></svg></span><b>文档<br/><strong id="replay-art-doc-count">02</strong></b><i></i></div>
+</div>
+</div>
+<div class="replay-template-label"><span aria-hidden="true"></span>案例导航</div>
+<div aria-label="回放案例分类" class="replay-case-nav" id="replay-case-nav"></div>
+<div class="replay-issue-strip" aria-label="当前冻结案例"><div class="replay-github-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></div><div><span id="replay-issue-repository">pandas-dev / pandas</span><b id="replay-issue-number">· #50296</b><strong id="replay-issue-title">BUG: groupby sort issue when using rolling</strong><small>冻结案例 · 来自历史评测，非本次在线分析</small></div><span class="replay-readonly-badge">◉ 只读回放</span><a class="btn compact" href="#demo" id="replay-original-link" target="_blank" rel="noopener noreferrer">原始 Issue <span aria-hidden="true" class="icon-external"></span></a></div>
+<div class="replay-path-heading"><div class="replay-template-label"><span aria-hidden="true"></span>回放路径</div><span>从问题到开发准入的四步记录</span></div>
+<div class="replay-path" aria-label="示例回放路径"><div class="replay-path-step"><span class="path-icon"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="path-index">01</span><div><strong>理解问题</strong><small>梳理问题表达与初步信息</small></div></div><i aria-hidden="true"></i><div class="replay-path-step"><span class="path-icon"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="path-index">02</span><div><strong>核对依据</strong><small>收集相关证据并分析</small></div></div><i aria-hidden="true"></i><div class="replay-path-step active"><span class="path-icon"><b>03</b></span><span class="path-index">03</span><div><strong>检查准入</strong><small>判断是否具备开发条件</small></div></div><i aria-hidden="true"></i><div class="replay-path-step"><span class="path-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-4 3v-3H4z"/></svg></span><span class="path-index">04</span><div><strong>形成回复</strong><small>生成建议与下一步行动</small></div></div></div>
+</section>
+<div class="demo-semantic-content">
+<div class="page-head workspace-head">
+<div class="workspace-copy"><div class="page-kicker" id="workspace-mode-label"><span class="page-kicker-en">ISSUE WORKSPACE</span><span aria-hidden="true" class="page-kicker-divider"></span><span class="page-kicker-title">在线分析</span></div><h1>这个 Issue，是否具备开发条件？</h1>
+<p class="page-sub" id="demo-sub">核对问题与证据，明确可以开发、仍需补充，还是交给维护者确认的下一步。</p></div>
+<div class="workspace-head-signal"><span></span><strong>先有证据，再生成。</strong></div>
+</div>
+<div class="demo-workspace-card">
+<div class="demo-card-nav"><div aria-label="分析模式" class="mode-toggle">
+<button aria-pressed="true" class="mode-btn active" data-mode="live">在线分析</button>
+<button aria-pressed="false" class="mode-btn replay-link" data-mode="replay">示例回放</button>
+</div><span class="readonly-mode"><span aria-hidden="true" class="readonly-lock"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg></span>只读模式</span></div>
+<div class="demo-workspace-grid">
+<div class="demo-analysis-pane">
+<div class="analysis-pane-heading"><h2>分析设置</h2><div class="runtime"><div class="backend-status" id="backend-status" role="status">服务状态：检查中</div><span aria-label="服务状态：检查中" class="demo-reference-backend-status checking" id="reference-backend-status" role="status">服务状态：检查中</span><span class="demo-reference-action-note" id="reference-action-note">正在检查服务状态</span><span class="runtime-note" id="embedding-status">公开 Issue · 只读分析</span></div></div>
+<form class="live-input" id="live-input" novalidate="">
+<div class="command-shell">
+<div class="command-label"><span>开始分析一个 Issue</span><span><i aria-hidden="true"></i> 公开仓库 · 只读分析</span></div>
+<div class="input-row">
+<div class="url-field"><label for="url-input">GitHub Issue 链接</label><span aria-hidden="true" class="url-input-icon"></span><input aria-label="GitHub Issue 链接" aria-describedby="input-help url-format-status" autocomplete="url" id="url-input" placeholder="" spellcheck="false" type="url"/><p class="field-support" id="url-format-status" data-state="idle" role="status" aria-live="polite">示例链接：https://github.com/langchain-ai/langgraph/issues/8786</p></div>
+<div class="model-field"><div class="model-label-row"><label for="model-select">分析模型</label><span class="model-selection-state" id="model-selection-state">服务默认配置</span></div><select aria-label="分析模型" aria-describedby="model-description model-hint" disabled="" id="model-select"><option value="">正在读取模型…</option></select></div>
+<button class="btn primary" id="analyze-btn" type="submit">分析 Issue <span aria-hidden="true" class="icon-arrow"></span></button>
+<div class="model-support"><p class="model-description" id="model-description">正在读取模型说明…</p><p class="live-hint model-hint" id="model-hint">读取服务可用模型目录。</p></div>
+</div>
+<div class="input-meta"><p class="live-hint" id="input-help">读取 Issue、评论与可访问的仓库证据 · 不会自动提交修改 <button class="text-btn" id="example-url" type="button">载入示例问题</button></p><button class="text-btn" id="refresh-backend" type="button">重新检查服务</button></div>
+</div>
+</form>
+<div class="demo-reference-input-state" aria-label="当前 Issue 链接识别状态">
+<div class="reference-issue-primary"><span>从链接识别</span><span id="reference-issue-state" role="status" aria-live="polite">等待输入</span><strong>仓库</strong><b id="reference-issue-repository">粘贴公开 Issue 链接</b></div>
+<div class="reference-issue-meta"><span>Issue</span><strong id="reference-issue-number">—</strong></div>
+<div class="reference-issue-meta"><span>访问方式</span><strong>只读</strong></div>
+</div>
+</div>
+<aside aria-label="冻结案例预览" class="demo-hero-panel">
+<div class="preview-panel-heading"><div><h2>冻结案例预览</h2><p>独立示例，非当前输入的分析结果</p></div><span class="preview-readonly"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>只读示例</span></div>
+<div class="preview-issue-meta"><div class="preview-repository"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.67 2.04 3.1 1.56.1-.73.4-1.24.72-1.52-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.78 1.14 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"></path></svg><span>pandas-dev <i>/</i> pandas</span></div><b>#50296</b></div>
+<h3>BUG: groupby sort issue when using rolling</h3>
+<div class="preview-tabs" aria-label="预览内容"><span class="active" aria-current="true">判断</span><span>证据&nbsp; 09</span><span>准入</span></div>
+<div class="preview-verdict"><div class="preview-verdict-title"><span class="preview-verdict-icon" aria-hidden="true">!</span><strong>需要补充信息</strong><code>needs_info</code></div><dl><div><dt>解释问题</dt><dd class="is-ok"><i aria-hidden="true"></i>足够</dd></div><div><dt>支持开发</dt><dd class="is-warn"><i aria-hidden="true"></i>不足</dd></div></dl><p>仍缺少可执行的修改依据与验证条件。</p></div>
+<div class="preview-evidence"><div class="preview-evidence-heading"><h4>证据来源</h4><span>09 条证据</span></div><div class="preview-evidence-counts" aria-label="证据分类数量"><div><strong>01</strong><span>Issue</span></div><div><strong>03</strong><span>评论</span></div><div><strong>03</strong><span>源码</span></div><div><strong>02</strong><span>文档</span></div></div><div class="preview-evidence-table" role="list"><div role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"></path></svg><span>sorting.py</span><b>源码</b></div><div role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"></path></svg><span>groupby/ops.py</span><b>源码</b></div><div role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5.5c3.4-.9 6.4-.2 9 1.6v14c-2.6-1.8-5.6-2.5-9-1.6zM21 5.5c-3.4-.9-6.4-.2-9 1.6v14c2.6-1.8 5.6-2.5 9-1.6z"></path></svg><span>PR template</span><b>文档</b></div></div></div>
+<div class="preview-footer"><button class="btn compact preview-open" data-mode="replay" type="button">打开完整示例 <span aria-hidden="true">→</span></button><p>查看证据快照与完整判断记录</p></div>
+</aside>
+</div>
+</div>
+<div aria-live="polite" class="status-panel" id="analysis-status" role="status"></div>
+<div class="analysis-assurances" aria-label="分析说明"><span><i aria-hidden="true">01</i>依据来自可核对的仓库信息</span><span><i aria-hidden="true">02</i>模型建议与开发许可分开</span><span><i aria-hidden="true">03</i>回复由你检查后再复制</span></div>
+<section aria-labelledby="explain-flow-heading" class="explain-flow ig-how" id="explain-flow">
+<div class="ig-how__header"><div class="ig-how__heading-copy"><h2 class="ig-how__title" id="explain-flow-heading">IssueGate 会怎样判断？</h2><p class="ig-how__subtitle">先核对证据，再判断开发条件。</p></div><span class="ig-how__status" id="explain-flow-state">等待开始分析</span></div>
+<ol class="ig-how__steps">
+<li class="ig-how__step" data-explain-step="0"><div class="ig-how__meta"><span class="ig-how__number" aria-hidden="true">01</span></div><span class="ig-how__icon ig-how__icon--read" aria-hidden="true"><img src="assets/how-it-works/read-issue.png" alt="" width="1254" height="1254" decoding="async"/></span><div class="ig-how__copy"><h3 class="ig-how__step-title">读懂问题</h3><p class="ig-how__description">明确诉求与问题边界</p></div></li>
+<li class="ig-how__step" data-explain-step="1"><div class="ig-how__meta"><span class="ig-how__number" aria-hidden="true">02</span></div><span class="ig-how__icon ig-how__icon--search" aria-hidden="true"><img src="assets/how-it-works/search-evidence.png" alt="" width="1254" height="1254" decoding="async"/></span><div class="ig-how__copy"><h3 class="ig-how__step-title">检索证据</h3><p class="ig-how__description">关联源码、文档与历史 Issue</p></div></li>
+<li class="ig-how__step" data-explain-step="2"><div class="ig-how__meta"><span class="ig-how__number" aria-hidden="true">03</span></div><span class="ig-how__icon ig-how__icon--check" aria-hidden="true"><img src="assets/how-it-works/check-information.png" alt="" width="1254" height="1254" decoding="async"/></span><div class="ig-how__copy"><h3 class="ig-how__step-title">核对信息</h3><p class="ig-how__description">检查复现、定位与验证线索</p></div></li>
+<li class="ig-how__step ig-how__step--gate" data-explain-step="3"><div class="ig-how__meta"><span class="ig-how__number" aria-hidden="true">04</span><span class="ig-how__badge">关键环节</span></div><span class="ig-how__icon ig-how__icon--gate" aria-hidden="true"><img src="assets/how-it-works/inspection-gate.png" alt="" width="1254" height="1254" decoding="async"/></span><div class="ig-how__copy"><h3 class="ig-how__step-title">开发准入检查</h3><p class="ig-how__description">核对实现、测试与验收条件</p></div></li>
+<li class="ig-how__step ig-how__step--next" data-explain-step="4"><div class="ig-how__meta"><span class="ig-how__number" aria-hidden="true">05</span></div><span class="ig-how__icon ig-how__icon--next" aria-hidden="true"><img src="assets/how-it-works/next-action.png" alt="" width="1254" height="1254" decoding="async"/></span><div class="ig-how__copy"><h3 class="ig-how__step-title">给出下一步</h3><p class="ig-how__description">开发、补信息、查文档或人工确认</p></div></li>
+</ol>
+<p class="ig-how__footnote" id="explain-flow-footnote">流程说明 · 实际进度将在开始分析后展示</p>
+</section>
+<div class="replay-banner" hidden="" id="replay-banner">冻结案例 · 来自真实评测运行，不是本次在线分析。</div>
+<div class="case-selector" hidden="" id="case-selector"></div>
+<section aria-label="示例案例背景" class="replay-story" hidden="" id="replay-story"></section>
+</div>
+<div class="ig-gate-reply" hidden="" id="analysis-results">
+<section aria-label="最终开发准入结论" class="result-summary" id="result-panel"></section>
+<div class="ig-gr-layout result-grid"><section class="reply-card ig-gr-reply"><div class="panel-heading ig-gr-header"><div><h2 class="ig-gr-heading">建议如何回复</h2><span class="meta ig-gr-caption">根据当前判断生成，可编辑后复制到 GitHub。</span></div><div class="reply-language"><label class="sr-only" for="reply-language">回复语言</label><select class="ig-gr-language" id="reply-language"><option value="zh">中文</option><option value="en">英文</option></select></div></div>
+<div class="ig-gr-editor"><div class="replay-reply-tabs ig-gr-toolbar" aria-label="回复视图"><div class="ig-gr-tabs"><button class="active ig-gr-tab" aria-pressed="true" data-reply-mode="preview" type="button">预览</button><button class="ig-gr-tab" aria-pressed="false" data-reply-mode="edit" type="button">编辑</button></div><button class="reply-copy-inline ig-gr-copy-inline" id="copy-reply-inline" type="button"><span class="ig-gr-icon ig-gr-icon--copy-reply" aria-hidden="true"><img src="assets/gate-reply/copy-reply.png" alt="" width="18" height="18"></span>复制</button></div><label class="sr-only" for="reply-text">可编辑的建议回复</label><div class="reply-preview ig-gr-preview" id="reply-preview"></div><textarea class="ig-gr-draft" id="reply-text" rows="9" spellcheck="false" hidden></textarea></div><div class="replay-reply-supplement"><strong>需补充：</strong><span id="reply-missing-summary"></span></div>
+<div class="reply-actions ig-gr-actions"><button class="btn primary ig-gr-button ig-gr-button--primary" id="copy-reply" type="button">复制回复</button><button class="ig-gr-button ig-gr-button--secondary" data-reply-mode="edit" type="button"><span class="ig-gr-icon ig-gr-icon--edit-draft" aria-hidden="true"><img src="assets/gate-reply/edit-draft.png" alt="" width="18" height="18"></span>编辑草稿</button><div aria-live="polite" class="note" id="copy-status" role="status"></div></div>
+<p class="note" id="reply-note">内容仅供检查和编辑，不会自动发送到 GitHub。</p>
+</section><aside aria-label="开发准入核验" class="result-support ig-gr-gate"><details class="admission-disclosure" open=""><summary>最终开发准入检查<span class="meta">智能体建议 ≠ 最终开发许可</span></summary><section class="guardrail-card ig-gr-panel"><div class="panel-heading"><div><h2>最终开发准入检查</h2><span class="meta">模型建议不会直接放行，准入规则如下：</span></div><span class="badge">规则</span></div><div id="guardrail-panel"></div></section></details><details class="sufficiency-disclosure"><summary>信息充分性检查<span class="meta">查看问题、代码位置与验证方式</span></summary><section class="sufficiency-card"><div class="panel-heading"><div><h2>当前信息是否足够？</h2><span class="meta">先确认问题、代码位置和验证方式，再决定是否开发。</span></div></div><div id="sufficiency-panel"></div></section></details></aside><section class="evidence-card">
+<div class="ig-evidence-list" id="online-evidence-list" hidden>
+<header class="ig-ev-header"><div><h2 class="ig-ev-heading">本次判断依据</h2><p class="ig-ev-caption">来自真实仓库的可核对信息，为当前判断提供依据。</p></div><p class="ig-ev-total" id="online-evidence-total"></p></header>
+<div aria-label="证据分类" class="ig-ev-filters" id="online-evidence-filters" role="group"></div>
+<label class="ig-ev-search"><span class="ig-ev-icon ig-ev-icon--search-evidence" aria-hidden="true"><img src="assets/evidence/search-evidence.png" alt="" width="20" height="20" decoding="async"></span><span class="ig-ev-sr-only">搜索判断依据</span><input id="online-evidence-search" type="search" placeholder="搜索标题、路径或关键词…" aria-label="搜索标题、路径或关键词…"></label>
+<div class="ig-ev-list" id="online-evidence-items" aria-live="polite"></div>
+<footer class="ig-ev-footer"><span id="online-evidence-footer-count"></span><button class="ig-ev-more" id="online-evidence-more" type="button">查看更多依据 <span aria-hidden="true">↓</span></button></footer>
+</div>
+<div id="replay-evidence-content" hidden><div class="panel-heading"><div><h2>本次判断依据</h2><span class="meta">系统从真实仓库寻找可以核对的信息，避免只靠模型猜测。</span></div><span class="meta" id="evidence-count"></span></div>
+<div class="replay-evidence-toolbar"><div aria-label="证据分类" class="evidence-tabs" id="evidence-tabs" role="tablist"></div><label class="replay-evidence-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="搜索证据…" aria-label="搜索证据"/></label></div><div id="evidence-panel" role="tabpanel" tabindex="0"></div><div class="replay-evidence-browser" aria-label="回放证据详情"><div class="replay-evidence-list" id="replay-evidence-list"></div><div class="replay-evidence-detail" id="replay-evidence-detail"></div></div></div></section><details class="run-details"><summary><strong>技术运行详情</strong><span class="meta run-details-meta">分析过程 · 模型 · 工具记录</span><span class="run-details-tags"><i>分析过程</i><i>模型</i><i>工具记录</i></span></summary><div class="run-detail-layout ig-rt-columns"><section class="run-card ig-rt-process"><div class="panel-heading"><div><h2>分析过程</h2><span class="meta">从问题到下一步的判断过程</span></div><span class="meta">智能体运行记录</span></div><div class="ig-rt-timeline" id="timeline"></div></section><div class="ig-rt-record"><div id="issue-panel"></div><div id="run-details"></div></div></div></details></div>
+<div class="replay-next-rail" aria-label="下一步建议"><strong>下一步，补齐开发条件。</strong><div><b>01</b><span>最小复现<small>补充输入、环境与实际结果</small></span></div><div><b>02</b><span>实现范围<small>确认修改位置与影响模块</small></span></div><div><b>03</b><span>测试与验收<small>明确验证方法与通过条件</small></span></div></div>
+<div class="replay-template-cta"><span class="replay-cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg></span><div><strong>把同样的判断标准，应用到你的 Issue。</strong><small>使用你自己的仓库与 API Key，获得相同的分析与准入检查。</small></div><a class="btn primary" href="#demo" data-mode="live">前往在线分析 <span aria-hidden="true" class="icon-arrow"></span></a></div>
+ </div>
+ </section><section class="section pricing-page" id="pricing">
+<div class="pricing-hero">
+  <div class="pricing-hero-copy">
+    <p class="page-kicker"><span class="page-kicker-en">PRICING &amp; USAGE</span><span aria-hidden="true" class="page-kicker-divider"></span><span class="page-kicker-title">计费规则</span></p>
+    <h1>让每次分析，<br/><em>成本清晰可见。</em></h1>
+    <p class="pricing-lead">从输入到输出，清楚了解模型调用成本。<br/>看清用量、缓存与时段，再开始分析。</p>
+    <div class="pricing-actions"><a class="pricing-btn pricing-btn-primary" href="#pricing-estimator">估算分析费用 <span aria-hidden="true">→</span></a><a class="pricing-btn pricing-btn-secondary" href="#model-pricing">查看模型价格</a></div>
+    <p class="pricing-footnote"><span>•</span> DeepSeek API 参考价格&nbsp; | &nbsp;按实际 Token 用量计费</p>
+  </div>
+  <div class="pricing-workbench" aria-label="费用工作台固定示例">
+    <div class="pricing-workbench-backdrop"></div>
+    <div class="pricing-sidebar"><div class="pricing-sidebar-brand"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/></div><span class="pricing-sidebar-rule"></span><span>⌁ 分析</span><span class="is-current">▣ 计费规则</span><span>◫ 模型</span><span>◌ 用量</span><span>⚙ 设置</span><small>01<br/>PRICING</small></div>
+    <div class="pricing-reuse-panel"><div class="pricing-panel-title">▣ 上下文复用</div><div class="pricing-reuse-item"><b>▣</b><span>理解的 Issue 内容<small>用于历史上下文</small></span></div><div class="pricing-reuse-item"><b>◌</b><span>短期问题复用<small>降低重复输入成本</small></span></div><div class="pricing-reuse-item"><b>▤</b><span>长上下文<small>按实际用量合并分析</small></span></div><small class="pricing-reuse-index">02<br/>USAGE</small></div>
+    <div class="pricing-bill-card">
+      <div class="pricing-bill-head"><strong>▣ 费用工作台</strong><span>⌄</span></div>
+      <div class="pricing-bill-tabs"><span class="active">用量概览</span><span>分项明细</span><span>计费规则</span></div>
+      <div class="pricing-bill-summary"><div><span>假设用量示例</span><strong>¥ <b id="pricing-hero-total">0.018</b></strong><small>DeepSeek Flash · 空闲时段 · CNY</small></div><i></i></div>
+      <div class="pricing-bill-rows"><div><span>未命中输入<small>10,000 Tokens</small></span><strong id="pricing-hero-miss">¥ 0.010</strong></div><div><span>模型输出<small>2,000 Tokens</small></span><strong id="pricing-hero-output">¥ 0.008</strong></div><div><span>缓存命中输入<small>0 Tokens</small></span><strong id="pricing-hero-hit">¥ 0.000</strong></div></div>
+      <div class="pricing-bill-footer">▧ 未探可追溯 · 费用可核对 <span>→</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="pricing-principles" aria-label="计费原则">
+  <div><span class="pricing-principle-number">01</span><span class="pricing-line-icon">▤</span><span><strong>按实际用量计费</strong><small>按 Token 计量，费用逐项可核对。</small></span></div>
+  <div><span class="pricing-principle-number">02</span><span class="pricing-line-icon">▱</span><span><strong>缓存输入单独计价</strong><small>命中与未命中采用不同费率。</small></span></div>
+  <div><span class="pricing-principle-number">03</span><span class="pricing-line-icon">◷</span><span><strong>支持峰谷费用试算</strong><small>依据所选模型与时段计算费用。</small></span></div>
+</div>
+
+<section class="pricing-section" id="model-pricing">
+  <div class="pricing-section-heading"><div><p class="pricing-section-kicker">01 / 模型计价</p><div class="pricing-heading-row"><h2>模型与价格</h2><p>每百万 Tokens 的单价，输入与输出分别计算。</p></div></div><div class="pricing-heading-tools"><a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer">DeepSeek 官方价格 ↗</a><span>CNY / 1M Tokens</span><div class="pricing-period-toggle" role="group" aria-label="计费时段"><button type="button" data-pricing-period="offpeak" class="active">空闲时段</button><button type="button" data-pricing-period="peak">高峰时段</button></div></div></div>
+  <div class="pricing-table-wrap"><table class="pricing-table"><thead><tr><th>模型</th><th>缓存命中输入<small>复用已缓存的上下文</small></th><th>未命中输入<small>本次新处理的输入</small></th><th>模型输出<small>模型生成的内容</small></th></tr></thead><tbody id="pricing-model-rows"></tbody></table></div>
+  <div class="pricing-peak-note"><div><span class="pricing-big-icon">◷</span><span><strong>峰谷计价</strong><small>计费单价随时段变化</small></span></div><div><strong>试算时选择对应时段</strong><small>按所选模型与时段计算费用</small></div><div><a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener noreferrer">查看官方时段规则 ↗</a><small>具体规则以官方文档为准</small></div></div>
+</section>
+
+<section class="pricing-section" id="pricing-estimator">
+  <div class="pricing-section-heading pricing-estimator-heading"><div><p class="pricing-section-kicker">02 / 运行时用量</p><h2>每次分析完成，费用明细自动生成。</h2></div><span>实际 API 用量 · 参考费用估算</span></div>
+  <section class="pricing-runtime" aria-label="运行时用量与费用账单">
+    <div class="pricing-runtime-header"><div><span class="pricing-runtime-eyebrow">ISSUEGATE RUNTIME LEDGER</span><h3>本次分析账单</h3><p id="pricing-runtime-copy">完成一次在线分析后，系统会自动汇总每次模型请求返回的 Token 用量。</p></div><div class="pricing-runtime-total"><span id="pricing-runtime-total-label">本次参考费用</span><strong id="pricing-runtime-total">—</strong><small>不代表供应商最终账单</small></div></div>
+    <div class="pricing-runtime-state" id="pricing-runtime-state" data-state="waiting" role="status" aria-live="polite"><i></i><span id="pricing-runtime-state-label">等待在线分析</span><span class="pricing-runtime-state-line"></span><small id="pricing-runtime-state-detail">示例回放和手动试算不会计入此账单</small></div>
+    <div class="pricing-runtime-metrics"><div><span>输入 Tokens</span><strong id="pricing-runtime-input">—</strong><small>含缓存命中与未命中</small></div><div><span>输出 Tokens</span><strong id="pricing-runtime-output">—</strong><small>推理 Token 已包含其中</small></div><div><span>模型请求</span><strong id="pricing-runtime-calls">0</strong><small>按每次 API 返回记录</small></div><div><span>会话累计估算</span><strong id="pricing-runtime-session-total">¥0.000</strong><small id="pricing-runtime-session-count">0 次可核算分析</small></div></div>
+    <div class="pricing-runtime-table-wrap"><table class="pricing-runtime-table" role="table" aria-label="本次分析逐笔用量与参考费用"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">阶段 / 模型</th><th scope="col" role="columnheader">输入 Tokens</th><th scope="col" role="columnheader">输出 Tokens</th><th scope="col" role="columnheader">计费时段</th><th scope="col" role="columnheader">参考费用</th></tr></thead><tbody id="pricing-runtime-rows" role="rowgroup"></tbody></table><div class="pricing-runtime-empty" id="pricing-runtime-empty"><span>◌</span><strong>等待第一笔运行用量</strong><p>从“在线分析”完成一条 GitHub Issue 后，这里会显示真实 API 响应中的逐笔用量和估算。</p><a data-mode="live" href="#demo">前往在线分析 <span aria-hidden="true">→</span></a></div></div>
+    <details class="pricing-runtime-history"><summary><span>本会话运行记录</span><span><b id="pricing-runtime-session-count-summary">0</b> 条 <i>·</i> 自动去重</span></summary><div id="pricing-runtime-session-list"></div><button type="button" id="pricing-runtime-clear">清空本会话记录</button></details>
+    <p class="pricing-runtime-disclaimer">费用按已返回的模型用量、当前配置单价与北京时间时段推算；2026 年节假日与调休按<a href="https://www.gov.cn/zhengce/content/202511/content_7047090.htm" target="_blank" rel="noopener noreferrer">国务院办公厅安排</a>核对，未配置年份会显示“待核对”。上游缺失用量及最终扣款，以 <a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing" target="_blank" rel="noopener noreferrer">DeepSeek 官方账单与价格规则</a>为准。本账单仅保存在当前浏览器会话，不含 Issue 内容。</p>
+  </section>
+  <details class="pricing-manual-estimator"><summary><span>手动试算</span><small>用假设 Token 数预估费用，不调用模型</small></summary>
+    <div class="pricing-calculator"><form class="pricing-input-panel" id="pricing-calculator-form"><div class="pricing-panel-label"><strong>快速输入用量示例</strong><span>假设用量，仅用于试算</span></div><div class="pricing-presets" role="group" aria-label="快速输入用量示例"><button type="button" data-pricing-preset="empty" class="active">▧ 无缓存示例</button><button type="button" data-pricing-preset="hit">◷ 80% 命中示例</button><button type="button" data-pricing-preset="long">▱ 长上下文示例</button></div><div class="pricing-form-rule"></div><div class="pricing-form-grid"><label>分析模型<select id="pricing-model-select"></select></label><label>计费时段<select id="pricing-period-select"><option value="offpeak">空闲时段</option><option value="peak">高峰时段</option></select></label></div><div class="pricing-form-grid pricing-token-grid"><label>缓存命中输入<input id="pricing-hit-input" inputmode="numeric" type="number" min="0" max="1000000000" step="1" value="0"/><small>Tokens · 已复用部分</small></label><label>未命中输入<input id="pricing-miss-input" inputmode="numeric" type="number" min="0" max="1000000000" step="1" value="10000"/><small>Tokens · 其余输入部分</small></label><label>模型输出<input id="pricing-output-input" inputmode="numeric" type="number" min="0" max="1000000000" step="1" value="2000"/><small>Tokens · 预期生成量</small></label></div><div class="pricing-form-footer"><span>输入总量 <b id="pricing-input-total">10,000</b> Tokens <i>|</i> 缓存命中率 <b id="pricing-hit-rate">0%</b></span><button type="button" id="pricing-reset" class="pricing-reset">清空重置 ↻</button></div><p class="pricing-input-error" id="pricing-input-error" role="alert" hidden>请输入不小于 0 的整数 Token 数量。</p></form>
+    <aside class="pricing-result-panel"><span class="pricing-result-label">▣ 假设费用</span><strong class="pricing-result-total" id="pricing-total">¥0.018</strong><span class="pricing-result-meta" id="pricing-result-meta">DeepSeek Flash · 人民币 · 空闲时段</span><div class="pricing-result-meter"><i></i></div><div class="pricing-breakdown"><div><span><i class="hit"></i>缓存命中输入</span><strong id="pricing-hit-cost">¥0.000</strong></div><div><span><i class="miss"></i>未命中输入</span><strong id="pricing-miss-cost">¥0.010</strong></div><div><span><i class="output"></i>模型输出</span><strong id="pricing-output-cost">¥0.008</strong></div></div><div class="pricing-alt-total"><span>相同用量 · <b id="pricing-alt-period">高峰时段</b></span><strong id="pricing-alt-cost">¥0.036</strong><small id="pricing-alt-note">高峰时段价格为当前示例的 2 倍。<br/>最终按实际用量及官方费率结算。</small></div></aside>
+    </div>
+  </details>
+</section>
+
+<section class="pricing-section pricing-notes-section" id="pricing-notes">
+  <div class="pricing-section-heading"><div><p class="pricing-section-kicker">03 / 读懂每一笔费用</p><h2>了解用量，也就看懂了费用。</h2></div><span>从输入、处理到输出，拆解每一步的计费逻辑。</span></div>
+  <div class="pricing-note-grid"><article><span class="pricing-note-index">01</span><h3>输入，拆分计量</h3><p>命中与未命中输入分别计价，缓存是否命中以实际返回为准。</p><div class="pricing-mini-ui pricing-input-mini"><div class="mini-ui-bar">▤ Issue 内容（节选）<span>⌁</span></div><strong>修复登录重定向循环问题</strong><small>用量示例</small><div class="mini-token-row"><span>缓存命中输入</span><b>0 Tokens</b></div><div class="mini-token-row"><span>未命中输入</span><b>10,000 Tokens</b></div></div></article><article><span class="pricing-note-index">02</span><h3>输出，按实际用量</h3><p>Token 不等于字数，根据接口返回用量核对费用。</p><div class="pricing-mini-ui pricing-output-mini"><div class="mini-ui-tabs"><span class="active">回答</span><span>推理过程</span><span>引用</span></div><strong>当前判断需要补充信息。</strong><p></p><p></p><small>输出总量以接口返回为准</small></div></article><article><span class="pricing-note-index">03</span><h3>多次调用，逐笔汇总</h3><p>若一次分析包含多次请求，各次按对应模型、时段和用量累计。</p><div class="pricing-mini-ui pricing-call-mini"><div><span>调用 01</span><b>读取 Issue</b><strong>¥0.006</strong></div><div><span>调用 02</span><b>检索上下文</b><strong>¥0.008</strong></div><div><span>调用 03</span><b>生成判断</b><strong>¥0.004</strong></div><small>假设示例，不代表真实账单</small></div></article></div>
+</section>
+</section>
+
+<section class="section" id="architecture">
+<img aria-hidden="true" class="arch-reference-poster" src="assets/system-framework-reference-page-kicker.png" alt="" decoding="async"/>
+<img class="arch-detail-reference" src="assets/architecture-detail-reference.png" alt="真实冻结运行与工程实现说明：从一条 Issue 的证据快照、充分性判断和准入复核，到 IssueGate 的工程技术栈。" decoding="async"/>
+<header class="arch-page-heading">
+<div><p class="page-kicker"><span class="page-kicker-en">SYSTEM ARCHITECTURE</span><span aria-hidden="true" class="page-kicker-divider"></span><span class="page-kicker-title">系统架构</span></p><h1>每一个决定，<br/>都有证据与边界。</h1></div>
+<div class="arch-page-intro"><p>一个单智能体，完成从问题理解到开发准入的判断。<br class="arch-mobile-break"/>检索提供依据，规则控制边界，维护者保留最终决定。</p><span>单智能体 · 证据驱动 · 只读</span></div>
+</header>
+<div aria-label="IssueGate 系统架构：从 GitHub Issue，经单智能体和真实证据，到开发准入检查与人工确认" class="arch-board">
+<div class="arch-canvas-heading"><h2>从问题，到有依据的下一步</h2><span>智能体建议 ≠ 最终开发许可</span></div>
+<div aria-label="输入、智能体、证据、准入规则与输出五个系统层" class="arch-canvas-legend"><span class="legend-input">输入</span><span class="legend-agent">智能体</span><span class="legend-evidence">证据</span><span class="legend-policy">准入规则</span><span class="legend-output">输出</span></div>
+<div aria-describedby="arch-focus-help" aria-label="IssueGate 完整系统架构图：输入 Input，经 Agent、Evidence、Policy，到输出 Output。具体流程从 GitHub Issue，经单智能体状态机、混合检索、证据充分性评估和开发准入检查，到人工复核或 Coding Agent。悬停或用 Tab 聚焦节点，可查看相关流程；按 Escape 清除聚焦。" class="arch-canvas" role="img">
+<p class="sr-only" id="arch-focus-help">将鼠标悬停或用 Tab 聚焦架构节点，可查看相关流程；按 Escape 清除聚焦。</p>
+<div aria-hidden="true" class="arch-canvas-rail">
+<span class="arch-rail-id">ISSUEGATE / 05</span>
+<span class="arch-rail-status"><i></i> READ-ONLY SYSTEM MAP</span>
+</div>
+<svg aria-hidden="true" class="arch-connectors" focusable="false" preserveaspectratio="none" viewbox="0 0 1120 900">
+<defs>
+<linearGradient id="arch-wire-accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A8A8E8" stop-opacity=".25"></stop><stop offset=".48" stop-color="#C3C6FF" stop-opacity=".95"></stop><stop offset="1" stop-color="#7AC9B6" stop-opacity=".85"></stop></linearGradient>
+<radialGradient id="arch-halo-accent"><stop offset="0" stop-color="#A6A7E4" stop-opacity=".18"></stop><stop offset=".56" stop-color="#7E83B8" stop-opacity=".05"></stop><stop offset="1" stop-color="#7E83B8" stop-opacity="0"></stop></radialGradient>
+<filter id="arch-wire-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+<marker id="arch-arrow-neutral" markerheight="6" markerwidth="6" markerUnits="userSpaceOnUse" orient="auto" refx="5" refy="3" viewbox="0 0 6 6"><path d="M0 0 6 3 0 6Z" fill="currentColor"></path></marker>
+<marker id="arch-arrow-accent" markerheight="6" markerwidth="6" markerUnits="userSpaceOnUse" orient="auto" refx="5" refy="3" viewbox="0 0 6 6"><path d="M0 0 6 3 0 6Z" fill="currentColor"></path></marker>
+</defs>
+<g aria-hidden="true" class="arch-atmosphere">
+<circle class="arch-halo arch-halo-agent" cx="560" cy="206" r="235" fill="url(#arch-halo-accent)"></circle>
+<circle class="arch-halo arch-halo-evidence" cx="430" cy="474" r="214" fill="url(#arch-halo-accent)"></circle>
+<ellipse class="arch-orbit" cx="560" cy="472" rx="385" ry="250"></ellipse>
+<ellipse class="arch-orbit arch-orbit-inner" cx="560" cy="472" rx="260" ry="170"></ellipse>
+</g>
+<g class="arch-wire" marker-end="url(#arch-arrow-neutral)">
+<path d="M122 103 V127"></path>
+<path d="M195 227 H244"></path><path d="M423 227 H471"></path><path d="M650 227 H697"></path><path d="M877 227 H923"></path>
+<path d="M1019 282 V347"></path>
+<path d="M1005 477 H1096 V755 H700 V698 H625"></path>
+<path class="arch-wire-policy" d="M745 635 H888" marker-end="url(#arch-arrow-neutral)"></path>
+</g>
+<g class="arch-wire arch-wire-evidence" marker-end="url(#arch-arrow-accent)">
+<path d="M560 282 V315 H28 V350 H47" marker-end="none"></path>
+<path d="M47 350 V478 H47"></path><path d="M47 478 V534 H47"></path>
+<path d="M221 478 H260 V507 H296"></path><path d="M221 534 H260 V507 H296"></path>
+<path d="M452 507 H527"></path>
+<path d="M743 507 H850 V315 H560 V282"></path>
+</g>
+<g class="arch-wire arch-wire-branch" marker-end="url(#arch-arrow-neutral)">
+<path d="M560 724 V755 H269 V787"></path>
+<path d="M560 724 V755 H851 V787"></path>
+</g>
+<circle class="arch-junction" cx="560" cy="755" r="3"></circle>
+</svg>
+<div aria-hidden="true" class="arch-route-label arch-route-evidence"><span>01</span> 证据回流</div>
+<div aria-hidden="true" class="arch-route-label arch-route-policy"><span>02</span> 确定性准入</div>
+<div aria-hidden="true" class="arch-route-label arch-route-human"><span>03</span> 人工确认边界</div>
+<div aria-label="输入：GitHub Issue" class="arch-source" data-arch-node="input" role="group" tabindex="0">
+<span aria-hidden="true" class="arch-source-mark"><svg fill="currentColor" viewbox="0 0 20 20"><path d="M10 .25a9.75 9.75 0 0 0-3.08 19c.49.09.67-.21.67-.47v-1.67c-2.73.59-3.31-1.15-3.31-1.15-.45-1.14-1.1-1.44-1.1-1.44-.9-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.64-1.33-2.18-.25-4.47-1.09-4.47-4.84 0-1.07.38-1.94 1.02-2.63-.1-.25-.44-1.32.1-2.6 0 0 .84-.27 2.69 1a9.3 9.3 0 0 1 4.89 0c1.85-1.25 2.69-1 2.69-1 .54 1.28.2 2.35.1 2.6.64.69 1.02 1.56 1.02 2.63 0 3.76-2.29 4.59-4.47 4.83.35.31.67.92.67 1.85v2.74c0 .27.18.57.67.47A9.75 9.75 0 0 0 10 .25Z"></path></svg></span>
+<div><strong>GitHub Issue</strong><span>公开问题 · 只读输入</span></div>
+</div>
+<p class="arch-source-note">原始反馈可能不完整。<br/>先理解问题，再决定需要什么依据。</p>
+<section aria-labelledby="arch-agent-title" class="arch-agent" data-arch-node="agent" tabindex="0">
+<div class="arch-component-heading"><h3 id="arch-agent-title">单智能体状态机</h3><span>核心流程</span></div>
+<div class="arch-agent-track">
+<div class="agent-step"><span class="arch-step-index">01</span><strong>观察</strong><p>读取问题与上下文</p></div>
+<div class="agent-step"><span class="arch-step-index">02</span><strong>规划</strong><p>确定证据需求</p></div>
+<div class="agent-step arch-step-retrieve"><span class="arch-step-index">03</span><strong>检索</strong><p>调用真实信息源</p></div>
+<div class="agent-step"><span class="arch-step-index">04</span><strong>评估</strong><p>判断证据是否足够</p></div>
+<div class="agent-step"><span class="arch-step-index">05</span><strong>决策</strong><p>给出下一步建议</p></div>
+</div>
+</section>
+<section aria-labelledby="arch-evidence-title" class="arch-evidence" data-arch-node="evidence" tabindex="0">
+<div class="arch-component-heading"><h3 id="arch-evidence-title">检索与证据</h3><span>Hybrid RAG</span></div>
+<div aria-label="证据来源" class="arch-evidence-sources"><span>GitHub Issue</span><span>评论</span><span>项目文档</span><span>源码</span><span>历史 Issue</span></div>
+<div class="arch-retrieval-track">
+<div class="arch-retrieval-inputs"><div class="arch-retrieval-method"><span>关键词检索</span><strong>BM25</strong></div><div class="arch-retrieval-method"><span>语义检索</span><strong>BGE-M3</strong></div></div>
+<svg aria-hidden="true" class="arch-mobile-merge" viewbox="0 0 100 28"><path d="M25 0v12h50V0M50 12v15m-4-4 4 4 4-4" fill="none" stroke="currentColor"></path></svg>
+<div class="arch-fusion"><span>融合排序</span><strong>Hybrid RRF</strong></div>
+<svg aria-hidden="true" class="arch-mobile-link" viewbox="0 0 12 28"><path d="M6 0v26m-4-4 4 4 4-4" fill="none" stroke="currentColor"></path></svg>
+<div class="arch-snapshot"><span>可回溯的证据记录</span><strong>证据快照</strong></div>
+</div>
+<p class="arch-evidence-caption"><span aria-hidden="true" class="arch-loop-key"></span>依据返回智能体，支持充分性判断与后续决策。</p>
+</section>
+<section aria-labelledby="arch-assessment-title" class="arch-assessment" data-arch-node="assessment" tabindex="0">
+<span class="arch-small-label">安全与准入</span><h3 id="arch-assessment-title">证据充分性</h3>
+<p>足够解释问题<br/><strong>不等于</strong>足够开始开发</p>
+</section>
+<div class="arch-admission-context" data-arch-node="gate"><span class="arch-small-label">确定性准入规则</span><h3>模型给建议，<br/>规则做准入检查。</h3></div>
+<div aria-label="Guardrail 开发准入检查：核验代码依据、实现步骤、测试计划与验收条件" class="architecture-gate arch-gate" data-arch-node="gate" role="group" tabindex="0">
+<svg aria-hidden="true" class="arch-gate-shape" viewbox="0 0 136 136"><path d="M68 3 133 68 68 133 3 68Z" fill="none" stroke="currentColor" stroke-width="1.2"></path><path d="M68 10 126 68 68 126 10 68Z" fill="currentColor" fill-opacity=".035"></path></svg>
+<div><strong>开发准入</strong><span>准入规则</span></div>
+</div>
+<div aria-label="开发准入四项条件" class="arch-gate-criteria" data-arch-node="gate"><span class="arch-small-label">ADMISSION GATE / 逐项核验</span><ul class="arch-criteria-list"><li><span>01</span><strong>代码依据</strong><small>知道改哪里</small></li><li><span>02</span><strong>实现目标</strong><small>知道改成什么</small></li><li><span>03</span><strong>测试计划</strong><small>知道如何验证</small></li><li><span>04</span><strong>验收条件</strong><small>知道何时完成</small></li></ul></div>
+<div class="arch-outcomes">
+<section class="architecture-branch arch-review" data-arch-node="review" tabindex="0"><span class="arch-branch-rule"></span><span class="arch-small-label">暂不直接开发</span><h3>需要人工复核</h3><p>先补齐信息、核对文档或人工复核关联。</p><div class="arch-route-list"><code>needs_info</code><code>docs_help</code><span>人工复核（HITL）</span></div></section>
+<section class="architecture-branch arch-coding" data-arch-node="coding" tabindex="0"><span class="arch-branch-rule"></span><span class="arch-small-label">满足准入条件</span><h3>允许进入 Coding Agent</h3><p>准备实现与验证方案，仍由维护者确认。</p><div class="arch-route-list"><code>ready_for_coding</code><span>允许进入开发</span></div></section>
+</div>
+</div>
+<p class="arch-canvas-footnote">图示呈现系统职责与证据流向。单次分析会按问题和证据情况选择工具，不代表每次运行都执行全部步骤。</p>
+</div>
+<section aria-labelledby="arch-trace-title" class="arch-real-trace">
+<header class="arch-trace-heading">
+<div><span class="arch-trace-kicker">TRACE / REAL FROZEN RUN</span><h2 id="arch-trace-title">把架构图，落到一条真实决策。</h2></div>
+<p>同一条 Issue，分别呈现证据、充分性判断、准入结果与人工基准。<br/>这是 V5.6.3 冻结回放，不是当前在线分析结果。</p>
+</header>
+<div class="arch-trace-grid">
+<article class="arch-trace-card arch-trace-issue">
+<span class="arch-trace-index">01 / ISSUE</span>
+<span class="arch-trace-repo">pandas-dev / pandas <b>#50296</b></span>
+<a class="arch-trace-title" href="https://github.com/pandas-dev/pandas/issues/50296">BUG: groupby sort issue when using rolling</a>
+<div aria-label="Issue 已提供最小复现，并勾选确认 latest 与 main 均可复现" class="arch-trace-signals"><span><i aria-hidden="true">✓</i> 最小复现</span><span><i aria-hidden="true">✓</i> latest</span><span><i aria-hidden="true">✓</i> main</span></div>
+<span class="arch-trace-foot">公开 Issue · 冻结样本</span>
+</article>
+<article class="arch-trace-card arch-trace-evidence">
+<span class="arch-trace-index">02 / EVIDENCE SNAPSHOT</span>
+<strong class="arch-trace-count">09 <small>条证据</small></strong>
+<div aria-label="证据来源构成：Issue 1 条、评论 3 条、源码 3 条、文档 2 条" class="arch-trace-distribution" role="img"><span data-count="1" data-evidence-kind="issue" style="--evidence-share:1"></span><span data-count="3" data-evidence-kind="comment" style="--evidence-share:3"></span><span data-count="3" data-evidence-kind="code" style="--evidence-share:3"></span><span data-count="2" data-evidence-kind="doc" style="--evidence-share:2"></span></div>
+<div class="arch-trace-mix"><span><b>01</b> Issue</span><span><b>03</b> 评论</span><span><b>03</b> 源码</span><span><b>02</b> 文档</span></div>
+<div class="arch-trace-links"><a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/sorting.py#L22-L286">sorting.py</a><a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/ops.py#L777-L981">groupby/ops.py</a><a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md">PR template</a></div>
+</article>
+<article class="arch-trace-card arch-trace-assessment">
+<span class="arch-trace-index">03 / SUFFICIENCY</span>
+<div class="arch-trace-verdict"><span>解释问题</span><b class="trace-pass">足够</b></div>
+<div class="arch-trace-verdict"><span>支持开发</span><b class="trace-wait">不足</b></div>
+<p>有相关代码线索，仍缺少可执行的修改依据与验证条件。</p>
+</article>
+<article class="arch-trace-card arch-trace-decision">
+<span class="arch-trace-index">04 / GATE &amp; REVIEW</span>
+<div class="arch-trace-route"><span>智能体</span><code>needs_info</code></div>
+<div class="arch-trace-route"><span>人工基准</span><code>ready_for_coding</code></div>
+<div aria-label="五项开发准入检查均未通过" class="arch-trace-checks"><span>代码依据</span><span>关联代码</span><span>实现步骤</span><span>测试计划</span><span>验收标准</span></div>
+<p><b>准入未放行</b><span>5 / 5 项核验未通过</span></p>
+<a class="arch-trace-eval-link" href="#evaluation">这是一条过于保守的判断 <span aria-hidden="true">↗</span></a>
+</article>
+</div>
+<details class="arch-trace-evidence-detail"><summary><span>展开全部证据</span><b>09 条 · 冻结快照</b></summary><div class="arch-trace-evidence-list">
+<a href="https://github.com/pandas-dev/pandas/issues/50296"><small>E-01 / ISSUE</small><span>Issue 原文与最小复现</span></a>
+<a href="https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1356801147"><small>E-02 / COMMENT</small><span>维护者要求补充标题</span></a>
+<a href="https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1618086064"><small>E-03 / COMMENT</small><span>开发者表达认领意向</span></a>
+<a href="https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1618086221"><small>E-04 / COMMENT</small><span>Issue 后续讨论</span></a>
+<a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/sorting.py#L22-L286"><small>E-05 / SOURCE</small><span>pandas/core/sorting.py</span></a>
+<a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/ops.py#L777-L981"><small>E-06 / SOURCE</small><span>pandas/core/groupby/ops.py</span></a>
+<a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/base.py#L1-L121"><small>E-07 / SOURCE</small><span>pandas/core/groupby/base.py</span></a>
+<a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md"><small>E-08 / DOC</small><span>Pull request template</span></a>
+<a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/AGENTS.md"><small>E-09 / DOC</small><span>Repository agent instructions</span></a>
+</div></details>
+<div class="arch-trace-bottom"><span>一条完整链路：Issue → 9 条可回溯证据 → 充分性判断 → 准入阻断 → 人工基准</span><a data-mode="replay" href="#demo">打开这条冻结案例回放 <span aria-hidden="true" class="icon-arrow"></span></a></div>
+</section>
+<section aria-labelledby="arch-stack-title" class="arch-stack">
+<div class="arch-stack-heading"><h2 id="arch-stack-title">围绕决策组织技术，<br/>围绕证据控制边界。</h2><p>保持单智能体编排，让每一次检索、评估和停止都有清晰的审计路径。</p></div>
+<div class="arch-stack-table">
+<div class="arch-stack-row"><span class="arch-stack-number">01</span><h3>智能体编排</h3><p>单智能体状态机，管理观察、规划、检索、评估与决策。</p><div><span>LangGraph</span><span>单智能体状态机</span><span>Pydantic</span></div></div>
+<div class="arch-stack-row"><span class="arch-stack-number">02</span><h3>后端服务</h3><p>接收分析请求，承载异步执行与结构化结果。</p><div><span>Python</span><span>FastAPI</span><span>Uvicorn</span></div></div>
+<div class="arch-stack-row"><span class="arch-stack-number">03</span><h3>模型能力</h3><p>支持检索规划与结果合成，最终结论仍受准入约束。</p><div><span>DeepSeek</span><span>兼容 OpenAI API 的接口</span></div></div>
+<div class="arch-stack-row"><span class="arch-stack-number">04</span><h3>Hybrid RAG</h3><p>结合关键词与语义检索，融合多种来源的相关证据。</p><div><span>BM25</span><span>SQLite FTS5</span><span>BGE-M3</span><span>sqlite-vec</span><span>Hybrid RRF</span></div></div>
+<div class="arch-stack-row"><span class="arch-stack-number">05</span><h3>证据与数据</h3><p>读取 Issue、历史讨论、文档和源码，保留可回溯证据。</p><div><span>GitHub REST API</span><span>证据快照</span><span>SQLite</span></div></div>
+<div class="arch-stack-row"><span class="arch-stack-number">06</span><h3>安全与评测</h3><p>明确自动化边界，以人工审核基准检查路线与能力。</p><div><span>证据充分性判断</span><span>确定性准入规则</span><span>人工复核（HITL）</span><span>人工核验基准</span><span>能力标签</span></div></div>
+</div>
+</section>
+</section>
+<section aria-labelledby="story-title" class="section" id="about">
+<div class="about-template">
+<header class="about-template-hero">
+<div class="about-hero-copy">
+<p class="about-eyebrow"><span>产品介绍</span><i aria-hidden="true">/</i><small>ISSUEGATE</small></p>
+<h1 id="story-title">先有证据，<br/><em>再做决定。</em></h1>
+<p class="about-hero-deck">在开始写代码之前，先确认问题、证据与开发条件。<br/>让每一次判断，都能回到可核对的依据。</p>
+<div class="about-hero-actions">
+<a class="btn primary" data-mode="replay" href="#demo">体验完整示例 <span aria-hidden="true" class="icon-arrow"></span></a>
+<a class="text-link" data-mode="live" href="#demo">在线分析 <span aria-hidden="true" class="icon-arrow"></span></a>
+</div>
+<p class="about-hero-note">真实冻结案例 · 只读预览</p>
+</div>
+<aside aria-label="IssueGate 冻结案例工作台预览" class="decision-workbench">
+<div aria-hidden="true" class="workbench-backdrop workbench-backdrop-one"></div>
+<div aria-hidden="true" class="workbench-backdrop workbench-backdrop-two"></div>
+<div class="workbench-window">
+<header class="workbench-header">
+<div class="workbench-brand"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/></div>
+<span class="workbench-action">示例回放</span>
+</header>
+<p class="workbench-repo"><span data-about-repository>pandas-dev / pandas</span><small data-about-issue>#50296</small></p>
+<h2 data-about-title>BUG: groupby sort issue when using rolling</h2>
+<div aria-label="冻结案例信息分类" class="workbench-tabs"><span class="active">判断结果</span><span>证据</span><span>讨论</span><span>源码</span><span>文档</span></div>
+<div class="workbench-body">
+<section aria-labelledby="workbench-evidence-title" class="workbench-evidence">
+<h3 id="workbench-evidence-title">证据来源 <small><span data-about-total>9</span> 条依据</small></h3>
+<ul>
+<li><span class="evidence-file" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg></span><span><strong>Issue 01</strong><small>问题描述与复现步骤</small></span><b><span data-about-count="issue">1</span> 条</b></li>
+<li><span class="evidence-file" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-3zM8 10h8M8 13h5"/></svg></span><span><strong>评论 03</strong><small>开发者讨论与补充信息</small></span><b><span data-about-count="comment">3</span> 条</b></li>
+<li><span class="evidence-file" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M11 12l-2 2 2 2M14 12l2 2-2 2"/></svg></span><span><strong>源码 03</strong><small>相关代码片段与实现位置</small></span><b><span data-about-count="code">3</span> 条</b></li>
+<li><span class="evidence-file" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h2m2 0h4M9 16l2 2 4-4"/></svg></span><span><strong>文档 02</strong><small>官方文档与使用说明</small></span><b><span data-about-count="doc">2</span> 条</b></li>
+</ul>
+</section>
+<div class="readiness-column">
+<aside aria-label="开发准入状态" class="readiness-card">
+<h3 class="readiness-title"><span class="status-icon warning" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg></span><span data-about-model>需要补充信息</span></h3>
+<p class="readiness-disposition"><span class="status-icon warning" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg></span><span data-about-admission>暂不放行</span></p>
+<ul class="readiness-reasons"><li>实现范围待明确</li><li>验证方式待补充</li><li>验收条件待确认</li></ul>
+</aside>
+<a class="workbench-link" data-mode="replay" href="#demo">查看完整判断 <span aria-hidden="true" class="icon-arrow"></span></a>
+</div>
+</div>
+</div>
+</aside>
+</header>
+
+<section aria-label="IssueGate 项目特点" class="about-benefits">
+<div class="about-benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.8.1-.6.4-1.1.7-1.4-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.1-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.3-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3.1 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1 .8 2v3c0 .3.2.7.8.6A11.5 11.5 0 0 0 24 12C24 5.65 18.85.5 12 .5Z"/></svg></span><span><strong>连接真实问题</strong><small>从 GitHub Issue 开始</small></span></div>
+<div class="about-benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg></span><span><strong>判断可以追溯</strong><small>来源、片段与结论对应</small></span></div>
+<div class="about-benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6zM8.5 12l2.2 2.2 4.8-5"/></svg></span><span><strong>保留开发边界</strong><small>建议与准入分开呈现</small></span></div>
+</section>
+
+<section aria-labelledby="about-insight-title" class="about-insight">
+<p class="about-section-label"><span>01</span><i aria-hidden="true">/</i><small>开发判断</small></p>
+<h2 id="about-insight-title">能写，不代表<br/><em>现在就该写。</em></h2>
+<div class="about-insight-copy"><p>找到相关代码只是起点。开始开发前，还需要确认改动范围、测试方法与验收条件。</p><ul class="about-questions"><li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><span><strong>改哪里？</strong><small>实现范围</small></span></li><li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M8 15h8"/></svg></span><span><strong>如何测试？</strong><small>验证方式</small></span></li><li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h4m-1 4 2 2 4-5"/></svg></span><span><strong>怎样验收？</strong><small>完成标准</small></span></li></ul></div>
+</section>
+
+<section aria-labelledby="about-design-title" class="about-mechanism">
+<header class="about-section-heading"><p class="about-section-label"><span>02</span><i aria-hidden="true">/</i><small>判断机制</small></p><h2 id="about-design-title">让判断有依据，也有边界。</h2><p class="about-section-deck">证据支持判断，准入约束行动，最终由人确认。</p></header>
+<div class="about-design-grid">
+<div class="about-design-stage">
+<article class="admission-panel">
+<div class="panel-topline"><span>冻结案例</span><span class="panel-state"><i aria-hidden="true"></i><span data-about-admission>暂不放行</span></span></div>
+<h3>开发准入检查</h3>
+<ul class="admission-checklist">
+<li data-about-check="Code Evidence"><span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg></span><span><strong>找到相关代码</strong><small>定位问题涉及的模块与文件</small></span><b data-about-check-state>待补充</b></li>
+<li data-about-check="Affected Code Grounded"><span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg></span><span><strong>定位到受影响代码</strong><small>确认具体的代码片段与调用位置</small></span><b data-about-check-state>待补充</b></li>
+<li data-about-check="Implementation Steps"><span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg></span><span><strong>有明确实现步骤</strong><small>描述需要修改的逻辑与影响范围</small></span><b data-about-check-state>待补充</b></li>
+<li data-about-check="Test Plan"><span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg></span><span><strong>知道如何测试</strong><small>是否有可执行的测试方法</small></span><b data-about-check-state>待补充</b></li>
+<li data-about-check="Acceptance Criteria"><span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg></span><span><strong>有验收标准</strong><small>功能、行为与边界条件的验证标准</small></span><b data-about-check-state>待补充</b></li>
+</ul>
+<p class="panel-note"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg></span>找到代码线索，不等于开发条件已经齐备。</p>
+</article>
+<article aria-label="冻结案例证据来源摘要" class="evidence-preview">
+<div class="evidence-preview-tabs"><span class="active">证据</span><span>讨论</span><span>源码</span></div>
+<div class="evidence-preview-body">
+<article class="source-code-card" data-about-evidence="E06">
+<header class="source-code-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg><span><strong>E06 · result_index_and_ids</strong><a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/ops.py#L777-L981" target="_blank" rel="noopener noreferrer">pandas/core/groupby/ops.py</a></span><span class="source-copy-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/></svg></span></header>
+<pre class="source-code" aria-label="ops.py 中真实 groupby 源码片段，起始于第 777 行"><code><span class="source-code-line is-highlighted" data-line="777"><span class="source-line-number" aria-hidden="true">777</span><span class="source-line-content">    def result_index_and_ids(self) -&gt; tuple[Index, npt.NDArray[np.intp]]:</span></span>
+<span class="source-code-line" data-line="778"><span class="source-line-number" aria-hidden="true">778</span><span class="source-line-content">        levels = [</span></span>
+<span class="source-code-line" data-line="779"><span class="source-line-number" aria-hidden="true">779</span><span class="source-line-content">            Index._with_infer(ping.uniques, copy=False) for ping in self.groupings</span></span>
+<span class="source-code-line" data-line="780"><span class="source-line-number" aria-hidden="true">780</span><span class="source-line-content">        ]</span></span></code></pre>
+<p class="evidence-preview-caption">该片段提供 groupby 实现线索；仍需结合调用位置核对。</p>
+</article>
+<article class="source-code-card" data-about-evidence="E08">
+<header class="source-code-card-head"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg><span><strong>E08 · PR template</strong><a href="https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md" target="_blank" rel="noopener noreferrer">.github/PULL_REQUEST_TEMPLATE.md</a></span></header>
+<ul aria-label="PR 模板中的提交要求摘要" class="evidence-summary-list"><li class="evidence-summary-point"><strong>关联 Issue</strong><span>提交需关联所修复的问题。</span></li><li class="evidence-summary-point"><strong>测试要求</strong><span>修复问题或新增功能时，需补充并通过测试。</span></li><li class="evidence-summary-point"><strong>代码检查</strong><span>提交前需通过代码检查。</span></li></ul>
+<p class="evidence-preview-caption">这份模板说明提交要求，不代表本案例测试已经通过。</p>
+</article>
+</div>
+</article>
+</div>
+<ol class="about-design-principles">
+<li><span>01</span><div><h3>证据先行</h3><p>回到 Issue、讨论与源码，核对依据。</p></div></li>
+<li><span>02</span><div><h3>模型建议</h3><p>解释为什么，明确缺少哪些条件。</p></div></li>
+<li><span>03</span><div><h3>人工确认</h3><p>核对测试与验收，保留最终决定权。</p></div></li>
+</ol>
+</div>
+</section>
+
+<section aria-labelledby="about-boundary-title" class="about-boundary">
+<div class="about-boundary-copy"><h2 id="about-boundary-title">守住边界，<br/>也允许有依据的行动。</h2><p>让工具解释证据，让规则检查条件，让人决定下一步。</p></div>
+<div class="about-boundary-side"><dl><div><dt>分析方式</dt><dd>只读核对，保留来源</dd></div><div><dt>准入判断</dt><dd>检查实现、测试与验收条件</dd></div><div><dt>最终决定</dt><dd>由用户确认下一步</dd></div></dl></div>
+<ul aria-label="IssueGate 操作边界" class="about-boundary-guardrails"><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg>不改代码</li><li><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 6h5a3 3 0 0 1 3 3v7"/></svg>不提交 PR</li><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8m-8 4h5"/></svg>不自动回复</li><li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h5"/></svg>保留完整依据</li></ul>
+</section>
+
+<section aria-labelledby="about-case-title" class="about-case">
+<header class="about-case-heading"><p class="about-section-label"><span>03</span><i aria-hidden="true">/</i><small>体验完整案例</small></p><h2 id="about-case-title">完整判断，<em>让每一步都有依据。</em></h2></header>
+<div class="about-case-record">
+<div class="about-case-issue"><p class="case-repository"><span data-about-repository>pandas-dev / pandas</span><b data-about-issue>#50296</b></p><h3 data-about-title>BUG: groupby sort issue when using rolling</h3><p class="case-evidence-total"><strong><span data-about-total>9</span> 条判断依据</strong><span>冻结案例</span></p><ul aria-label="证据来源数量" class="case-evidence-counts"><li>Issue <b data-about-count="issue">1</b></li><li>评论 <b data-about-count="comment">3</b></li><li>源码 <b data-about-count="code">3</b></li><li>文档 <b data-about-count="doc">2</b></li></ul></div>
+<dl class="about-case-status"><div><dt><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg>模型建议</dt><dd class="status-chip needs-info" data-about-model>需要补充信息</dd></div><div><dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6zM8.5 12l2.2 2.2 4.8-5"/></svg>开发准入</dt><dd class="status-chip blocked" data-about-admission>暂不放行</dd></div><div><dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8m-8 4h5"/></svg>下一步</dt><dd>先补充范围、测试与验收条件</dd></div></dl>
+</div>
+<div class="about-closing"><p>让证据告诉我们，什么时候行动，什么时候停下。</p><div><a class="btn primary" data-mode="replay" href="#demo">查看完整示例 <span aria-hidden="true" class="icon-arrow"></span></a><a class="text-link" data-mode="live" href="#demo">开始在线分析 <span aria-hidden="true" class="icon-arrow"></span></a></div></div>
+</section>
+<footer class="about-footer"><div class="about-footer-brand"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/><span>先有证据，再做决定。</span></div><span>© 2026 IssueGate</span></footer>
+</div>
+</section>
+<!-- 客户端下载：复用现有网站路由，使用 V2 设计包独立 PNG。 -->
+<section class="section download-page" id="download" aria-labelledby="download-title">
+  <div class="dl-canvas">
+    <div class="dl-content">
+      <section class="dl-hero" data-download-area="hero" aria-labelledby="download-title">
+        <div class="dl-hero-copy">
+          <p class="dl-eyebrow">ISSUEGATE DESKTOP</p>
+          <h1 id="download-title"><span>让每一次判断，</span><span>在桌面继续。</span></h1>
+          <p class="dl-hero-description">核查证据、回看分析、记录下一步。<br/>把 Issue 分诊留在熟悉的桌面工作流里。</p>
+          <div class="dl-hero-actions">
+            <a class="dl-button dl-button-primary" data-download-action aria-disabled="true" tabindex="-1">下载 Windows 客户端</a>
+            <a class="dl-button dl-button-secondary" href="#download-features" data-download-scroll="download-features">查看界面</a>
+          </div>
+          <p class="dl-hero-note" id="download-requirements-note">Windows 10/11 64位 · BGE-M3 已内置 · 首次运行无需下载模型 · 自备模型 API Key</p>
+        </div>
+        <figure class="dl-hero-visual">
+          <a class="dl-image-link" href="assets/download-v2/client-01-workbench.png" target="_blank" rel="noopener noreferrer" aria-label="打开工作台界面大图">
+            <img class="dl-screen" src="assets/download-v2/client-01-workbench.png" width="1672" height="941" alt="IssueGate 工作台客户端界面示意" fetchpriority="high"/>
+          </a>
+        </figure>
+      </section>
+
+      <section class="dl-benefits" data-download-area="benefits" aria-label="客户端能力">
+        <article class="dl-benefit"><span class="dl-number">01</span><div><h2>证据可回溯</h2><p>从来源核对每一次判断</p></div></article>
+        <article class="dl-benefit"><span class="dl-number">02</span><div><h2>本机留记录</h2><p>快照与备注保存在本机</p></div></article>
+        <article class="dl-benefit"><span class="dl-number">03</span><div><h2>草稿由你确认</h2><p>查看、修改，再决定如何回复</p></div></article>
+        <article class="dl-benefit"><span class="dl-number">04</span><div><h2>摘要随时查看</h2><p>与主窗口共享同一份快照</p></div></article>
+      </section>
+
+      <section class="dl-section dl-records" id="download-features" data-download-area="records" aria-labelledby="download-records-title">
+        <div class="dl-section-heading">
+          <h2 id="download-records-title">从结论回到证据，一眼看清。</h2>
+          <p>记录、来源与备注，在同一个视图里。</p>
+        </div>
+        <div class="dl-tabs" role="tablist" aria-label="客户端界面">
+          <button class="dl-tab" type="button" role="tab" id="dl-tab-records" aria-controls="dl-records-panel" aria-selected="true" tabindex="0" data-screen="records">分析记录</button>
+          <button class="dl-tab" type="button" role="tab" id="dl-tab-evidence" aria-controls="dl-records-panel" aria-selected="false" tabindex="-1" data-screen="evidence">证据与备注</button>
+        </div>
+        <div class="dl-records-grid">
+          <div class="dl-records-panel" id="dl-records-panel" role="tabpanel" aria-labelledby="dl-tab-records" tabindex="0">
+            <figure>
+              <a class="dl-image-link" id="records-large-link" href="assets/download-v2/client-02-records.png" target="_blank" rel="noopener noreferrer" aria-label="查看分析记录界面大图">
+                <img class="dl-screen" id="records-screen" src="assets/download-v2/client-02-records.png" width="1672" height="941" alt="IssueGate 分析记录客户端界面示意" loading="lazy"/>
+              </a>
+              <figcaption class="dl-figure-note"><span>客户端界面示意，以实际版本为准。</span><a id="records-caption-link" href="assets/download-v2/client-02-records.png" target="_blank" rel="noopener noreferrer">查看大图</a></figcaption>
+            </figure>
+          </div>
+          <aside class="dl-record-notes" aria-label="记录与证据说明">
+            <ol>
+              <li><span class="dl-number">01</span><div><h3>回看分析时的判断</h3><p>把结论、建议和待补充信息放在一起，接着上次的思路继续。</p></div></li>
+              <li><span class="dl-number">02</span><div><h3>核对每一类证据</h3><p>从问题描述、评论、源码与文档回到判断依据。</p></div></li>
+              <li><span class="dl-number">03</span><div><h3>把自己的备注留下</h3><p>记录复核意见与后续进展，保留自己的处理思路。</p></div></li>
+            </ol>
+            <div class="dl-evidence-tail"><img src="assets/download-v2/art-evidence.png" width="184" height="184" alt="" loading="lazy"/><strong>先有证据，<br/>再决定下一步。</strong></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="dl-section dl-workflow" data-download-area="workflow" aria-labelledby="download-workflow-title">
+        <div class="dl-section-heading dl-section-heading-compact"><h2 id="download-workflow-title">让下一步，更容易推进。</h2></div>
+        <div class="dl-workflow-grid">
+          <article class="dl-feature-card">
+            <div class="dl-feature-head"><div><h3>从检查清单到回复草稿</h3><p>先补齐信息，再由你决定如何推进。</p></div></div>
+            <a class="dl-image-link" href="assets/download-v2/client-04-replay.png" target="_blank" rel="noopener noreferrer" aria-label="查看后续处理界面大图"><img class="dl-screen" src="assets/download-v2/client-04-replay.png" width="1672" height="941" alt="IssueGate 示例回放与后续处理客户端界面示意" loading="lazy"/></a>
+            <div class="dl-figure-note"><span>客户端界面示意，以实际版本为准。</span><a href="assets/download-v2/client-04-replay.png" target="_blank" rel="noopener noreferrer">查看大图</a></div>
+          </article>
+          <article class="dl-feature-card">
+            <div class="dl-feature-head"><div><h3>摘要在手边，专注不打断</h3><p>与主窗口共享快照，需要时回到完整证据。</p></div><img src="assets/download-v2/art-assistant.png" width="64" height="64" alt="" loading="lazy"/></div>
+            <a class="dl-image-link" href="assets/download-v2/client-05-assistant.png" target="_blank" rel="noopener noreferrer" aria-label="查看悬浮助手界面大图"><img class="dl-screen" src="assets/download-v2/client-05-assistant.png" width="1672" height="941" alt="IssueGate 悬浮助手客户端界面示意" loading="lazy"/></a>
+            <div class="dl-figure-note"><span>客户端界面示意，以实际版本为准。</span><a href="assets/download-v2/client-05-assistant.png" target="_blank" rel="noopener noreferrer">查看大图</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dl-section dl-management" data-download-area="management" aria-labelledby="download-management-title">
+        <div class="dl-section-heading dl-section-heading-compact"><h2 id="download-management-title">日常管理，也要清楚顺手。</h2></div>
+        <div class="dl-management-grid">
+          <article class="dl-management-card">
+            <div class="dl-management-head"><h3>本机数据与连接</h3><img src="assets/download-v2/art-privacy.png" width="56" height="56" alt="" loading="lazy"/></div>
+            <a class="dl-image-link" href="assets/download-v2/client-06-settings.png" target="_blank" rel="noopener noreferrer" aria-label="查看本机数据与连接界面大图"><img class="dl-screen" src="assets/download-v2/client-06-settings.png" width="1672" height="941" alt="IssueGate 本机数据与连接客户端界面示意" loading="lazy"/></a>
+            <div class="dl-management-footer"><p>管理模型连接、数据与窗口偏好。<small>客户端界面示意，以实际版本为准。</small></p><a href="assets/download-v2/client-06-settings.png" target="_blank" rel="noopener noreferrer">查看大图</a></div>
+          </article>
+          <article class="dl-management-card">
+            <div class="dl-management-head"><h3>用量与费用</h3></div>
+            <a class="dl-image-link" href="assets/download-v2/client-07-usage.png" target="_blank" rel="noopener noreferrer" aria-label="查看用量与费用界面大图"><img class="dl-screen" src="assets/download-v2/client-07-usage.png" width="1672" height="941" alt="IssueGate 用量与费用客户端界面示意，未返回的用量和未核算的费用明确标示" loading="lazy"/></a>
+            <div class="dl-management-footer"><p>查看请求记录，了解费用估算依据。<small>客户端界面示意，以实际版本为准。</small></p><a href="assets/download-v2/client-07-usage.png" target="_blank" rel="noopener noreferrer">查看大图</a></div>
+          </article>
+          <article class="dl-management-card">
+            <div class="dl-management-head"><h3>从第一次使用开始</h3></div>
+            <a class="dl-image-link" href="assets/download-v2/client-08-help.png" target="_blank" rel="noopener noreferrer" aria-label="查看帮助中心界面大图"><img class="dl-screen" src="assets/download-v2/client-08-help.png" width="1672" height="940" alt="IssueGate 帮助中心客户端界面示意" loading="lazy"/></a>
+            <div class="dl-management-footer"><p>按步骤上手，在帮助中心找到答案。<small>客户端界面示意，以实际版本为准。</small></p><a href="assets/download-v2/client-08-help.png" target="_blank" rel="noopener noreferrer">查看大图</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dl-download-band" id="download-start" data-download-area="download" aria-labelledby="download-start-title">
+        <img class="dl-download-art" src="assets/download-v2/art-download.png" width="164" height="164" alt="" loading="lazy"/>
+        <div class="dl-download-copy"><h2 id="download-start-title">把下一步，带回你的桌面。</h2><p>下载 EXE 直接运行，支持 Windows 10/11 64位。BGE-M3 已内置，首次运行无需下载模型。</p></div>
+        <aside class="dl-release-card" aria-label="客户端发布信息"><h3 id="release-title">Windows 客户端</h3><div id="release-action"><a class="dl-button dl-button-primary" data-download-action aria-disabled="true" tabindex="-1" aria-describedby="release-meta">下载 Windows 客户端</a></div><p class="dl-release-meta" id="release-meta">BGE-M3 已内置 · 首次运行无需下载模型 · 自备模型 API Key · 需 WebView2 Runtime</p></aside>
+      </section>
+
+      <section class="dl-section dl-faq" data-download-area="faq" aria-labelledby="download-faq-title">
+        <h2 class="dl-faq-heading" id="download-faq-title">常见问题</h2>
+        <div class="dl-faq-grid">
+          <details><summary>需要配置模型吗？</summary><p>需要配置自己的模型 API Key，并测试连接。BGE-M3 已随客户端内置，首次运行无需下载模型。模型服务的可用性与费用以服务商为准。</p></details>
+          <details><summary>数据保存在哪里？</summary><p>客户端界面提供本机快照、收藏与备注。跨电脑使用前，请按实际版本的导出与备份功能迁移数据。</p></details>
+          <details><summary>回复会自动发送吗？</summary><p>回复草稿用于查看、修改和复制，实际发送由你确认。</p></details>
+          <details><summary>如何开始第一次分析？</summary><p>完成模型连接配置后，粘贴公开 GitHub Issue 链接；先阅读证据与建议，再决定下一步。</p></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</section></main>
+<dialog aria-describedby="issue-validation-dialog-message" aria-labelledby="issue-validation-dialog-title" class="issue-validation-dialog" id="issue-validation-dialog">
+  <div class="issue-validation-dialog__heading">
+    <span aria-hidden="true" class="issue-validation-dialog__icon"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3z"></path><path d="M12 9v5m0 3v.1"></path></svg></span>
+    <h2 id="issue-validation-dialog-title">请求未通过校验</h2>
+  </div>
+  <p class="issue-validation-dialog__message" id="issue-validation-dialog-message"></p>
+  <div class="issue-validation-dialog__actions"><button class="issue-validation-dialog__confirm" id="issue-validation-dialog-confirm" type="button">确认</button></div>
+</dialog>
+<!-- 在线分析 -->
+
+<!-- 评测结果 -->
+
+<!-- 系统架构 -->
+
+<!-- 项目介绍 -->
+
+<footer class="footer"><div class="footer-brand"><img class="brand-logo-image" src="assets/issuegate-lockup.png" alt="IssueGate"/><i aria-hidden="true"></i><span class="footer-tagline"><span class="default-footer-tagline">先有证据，再生成。</span><span class="download-footer-tagline">先有证据，再决定下一步。</span></span></div><p class="foot-note">© 2026 <a data-gh="" hidden="">GitHub <span aria-hidden="true" class="icon-external"></span></a></p><a class="download-footer-top" href="#download">回到顶部</a></footer>
+<script src="config.js?v=20261006-pricing-runtime-v2"></script>
+<script src="presentation.js"></script>
+<script src="pricing-runtime.js?v=20261006-runtime-v2"></script>
+<script src="app.js?v=20261104-progress-stable-v2"></script>
+<script src="architecture-focus.js"></script>
+<script src="motion.js"></script>
+<script src="about-template.js?v=20261009-about-template-v2"></script>
+<script src="download-release.js?v=20261110-windows-exe-v1.2.6-r1"></script>
+<script src="download.js?v=20261021-windows-exe-v1"></script>
+</body>
+</html>

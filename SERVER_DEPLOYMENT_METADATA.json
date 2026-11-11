@@ -1,0 +1,62 @@
+{
+  "captured_at_utc": "2026-11-11T10:24:25.130826+00:00",
+  "server_hostname": "ser975028061893",
+  "container": "/issuegate-light-site-20261110|issuegate:live-recovery-v1.2.6-20261110|sha256:afc2aa215608f51f121e226fd412caa387573a5d215df03713b5e5821e33af8c|2026-11-10T11:04:37.371987021Z|/app|[\"-c\",\"uvicorn issuegate.api:app --host 0.0.0.0 --port ${PORT:-8000}\"]|[{\"Type\":\"bind\",\"Source\":\"/var/lib/issuegate\",\"Destination\":\"/var/data\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}]",
+  "python_version": "Python 3.12.16",
+  "base_image": null,
+  "runtime_safe_settings": {
+    "ISSUEGATE_ENV": "production",
+    "ISSUEGATE_DATA_DIR": "/var/data",
+    "ISSUEGATE_EMBEDDING": "local",
+    "ISSUEGATE_MAX_CONCURRENT_ANALYSES": "1",
+    "ISSUEGATE_RATE_LIMIT_PER_IP": "3",
+    "ISSUEGATE_RATE_LIMIT_WINDOW_SECONDS": "60",
+    "DEEPSEEK_MODEL": "deepseek-flash",
+    "DEEPSEEK_BASE_URL": "https://api.deepseek.com"
+  },
+  "runtime_environment_variable_names": [
+    "DEEPSEEK_API_KEY",
+    "DEEPSEEK_BASE_URL",
+    "DEEPSEEK_MODEL",
+    "GITHUB_TOKEN",
+    "GPG_KEY",
+    "HF_ENDPOINT",
+    "HF_HOME",
+    "HF_HUB_OFFLINE",
+    "HUGGINGFACE_HUB_CACHE",
+    "ISSUEGATE_DATA_DIR",
+    "ISSUEGATE_DISABLE_DEEPSEEK_SECRET_FILE",
+    "ISSUEGATE_EMBEDDING",
+    "ISSUEGATE_ENV",
+    "ISSUEGATE_MAX_CONCURRENT_ANALYSES",
+    "ISSUEGATE_RATE_LIMIT_PER_IP",
+    "ISSUEGATE_RATE_LIMIT_WINDOW_SECONDS",
+    "LANG",
+    "MKL_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "PATH",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION",
+    "SENTENCE_TRANSFORMERS_HOME",
+    "TOKENIZERS_PARALLELISM",
+    "TORCH_HOME",
+    "TRANSFORMERS_CACHE",
+    "TRANSFORMERS_OFFLINE"
+  ],
+  "caddy_container": "caddy:2-alpine|[{\"Type\":\"bind\",\"Source\":\"/var/lib/issuegate/caddy/Caddyfile\",\"Destination\":\"/etc/caddy/Caddyfile\",\"Mode\":\"ro\",\"RW\":false,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/var/lib/issuegate/caddy/data\",\"Destination\":\"/data\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/var/lib/issuegate/caddy/config\",\"Destination\":\"/config\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}]|{\"443/tcp\":[{\"HostIp\":\"\",\"HostPort\":\"443\"}],\"80/tcp\":[{\"HostIp\":\"\",\"HostPort\":\"80\"}]}",
+  "caddyfile_captured": true,
+  "server_download_exe_sha256": "79007b2ce954541ade66c9eb3138f092f02553db74df3f8c636bbc608ce342cc  /app/portfolio/downloads/IssueGate-Desktop-v1.2.6-windows-x64.exe",
+  "runtime_manifest_entries": 158,
+  "runtime_files_exactly_verified_in_package": 157,
+  "runtime_differences_fetched_from_container": 40,
+  "unlinked_legacy_asset_omitted": [
+    {
+      "path": "portfolio/downloads/IssueGate-Client-Source-v1.0.0.zip",
+      "sha256": "129f67c6d6fb1961d446ff8d14bdb3eaf76a4ad505618970ebb7ff2aedd66a4a",
+      "reason": "unlinked legacy download; no live HTML/JS/CSS/JSON references"
+    }
+  ],
+  "persistent_data_mount": "/var/lib/issuegate -> /var/data; not read or packaged",
+  "server_files_written": false,
+  "runtime_source": "running container /app"
+}

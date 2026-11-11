@@ -1,0 +1,4 @@
+issuegate.eu.cc {
+    encode zstd gzip
+    reverse_proxy issuegate:8000
+}

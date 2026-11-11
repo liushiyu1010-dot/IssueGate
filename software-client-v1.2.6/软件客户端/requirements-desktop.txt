@@ -1,0 +1,8 @@
+# Windows desktop shell and release packaging.
+pywebview>=6,<7
+pyinstaller>=6,<7
+Pillow>=9,<13
+pystray>=0.19,<1
+# CPU inference only; the release bundles verified BGE-M3 weights.
+onnxruntime>=1.22,<2
+tokenizers>=0.21,<0.24

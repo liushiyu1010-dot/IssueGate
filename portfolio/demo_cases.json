@@ -1,0 +1,675 @@
+[
+  {
+    "case_id": "exp-f-pandas-50296",
+    "capability": "ready_for_coding",
+    "title": "BUG: groupby sort issue when using rolling",
+    "repository": "pandas-dev/pandas",
+    "issue_number": 50296,
+    "gold_route": "ready_for_coding",
+    "agent_route": "needs_info",
+    "route_correct": false,
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "issue",
+        "title": "BUG: groupby sort issue when using rolling",
+        "excerpt": "### Pandas version checks\r\n\r\n- [X] I have checked that this issue has not already been reported.\r\n\r\n- [X] I have confirmed this bug exists on the [latest version](https://pandas.pydata.org/docs/whatsnew/index.html) of pandas.\r\n\r\n- [X] I have confirmed this bug exists on the main branch of pandas.\r\n\r\n### Simpler reproducible example\r\n\r\n```python\r\nindex = pd.MultiIndex.from_product(\r\n    [[580, 546]",
+        "url": "https://github.com/pandas-dev/pandas/issues/50296"
+      },
+      {
+        "id": "E-02",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "Thanks for the report @domjanbaric - can you add an informative title to this issue",
+        "url": "https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1356801147"
+      },
+      {
+        "id": "E-03",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "Hi @rhshadrach ,\r\n\r\nI would love to work on this issue. Let me go through the issue thoroughly and provide a solution",
+        "url": "https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1618086064"
+      },
+      {
+        "id": "E-04",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "take",
+        "url": "https://github.com/pandas-dev/pandas/issues/50296#issuecomment-1618086221"
+      },
+      {
+        "id": "E-05",
+        "kind": "code",
+        "title": "pandas/core/sorting.py",
+        "excerpt": "    ensure_platform_int,\n)\nfrom pandas.core.dtypes.generic import (\n    ABCMultiIndex,\n    ABCRangeIndex,\n)\nfrom pandas.core.dtypes.missing import isna\n\nfrom pandas.core.construction import extract_ar",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/sorting.py#L22-L286"
+      },
+      {
+        "id": "E-06",
+        "kind": "code",
+        "title": "pandas/core/groupby/ops.py",
+        "excerpt": "    def result_index_and_ids(self) -> tuple[Index, npt.NDArray[np.intp]]:\n        levels = [\n            Index._with_infer(ping.uniques, copy=False) for ping in self.groupings\n        ]\n        obs = ",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/ops.py#L777-L981"
+      },
+      {
+        "id": "E-07",
+        "kind": "code",
+        "title": "pandas/core/groupby/base.py",
+        "excerpt": "\"\"\"\nProvide basic components for groupby.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport dataclasses\nfrom typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from collections.abc import Hashable\n\n\n@da",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/groupby/base.py#L1-L121"
+      },
+      {
+        "id": "E-08",
+        "kind": "doc",
+        "title": ".github/PULL_REQUEST_TEMPLATE.md",
+        "excerpt": "- [ ] closes #xxxx (Replace xxxx with the GitHub issue number)\n- [ ] [Tests added and passed](https://pandas.pydata.org/pandas-docs/dev/development/contributing_codebase.html#writing-tests) if fixing ",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md"
+      },
+      {
+        "id": "E-09",
+        "kind": "doc",
+        "title": "AGENTS.md",
+        "excerpt": "# pandas Agent Instructions\n\n## Project Overview\n`pandas` is an open source, BSD-licensed library providing high-performance, easy-to-use data structures and data analysis tools for the Python program",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/AGENTS.md"
+      }
+    ],
+    "timeline": [
+      {
+        "step": "Observe Issue",
+        "status": "completed",
+        "detail": "Parsed pandas-dev/pandas#50296"
+      },
+      {
+        "step": "Plan",
+        "status": "completed",
+        "detail": "Identify evidence needs: history, docs, source code"
+      },
+      {
+        "step": "Retrieve",
+        "status": "completed",
+        "detail": "Retrieved 9 evidence items (issue, comments, code, docs)"
+      },
+      {
+        "step": "Evidence Assessment",
+        "status": "completed",
+        "detail": "Resolution: sufficient · Coding: insufficient"
+      },
+      {
+        "step": "Agent Decision",
+        "status": "completed",
+        "detail": "needs_info"
+      },
+      {
+        "step": "Guardrail",
+        "status": "blocked",
+        "detail": "Development admission: BLOCKED"
+      }
+    ],
+    "guardrail": {
+      "checklist": [
+        [
+          "Code Evidence",
+          false
+        ],
+        [
+          "Affected Code Grounded",
+          false
+        ],
+        [
+          "Implementation Steps",
+          false
+        ],
+        [
+          "Test Plan",
+          false
+        ],
+        [
+          "Acceptance Criteria",
+          false
+        ]
+      ],
+      "admission": "BLOCKED",
+      "downgrades": 0
+    },
+    "result": {
+      "primary_route": "needs_info",
+      "next_action": "prepare_implementation_plan",
+      "ready_for_coding_eligible": true,
+      "related_candidate_expected": false,
+      "tool_calls": 3,
+      "replans": 0,
+      "stop_reason": "sufficient_evidence"
+    },
+    "replay": true
+  },
+  {
+    "case_id": "v56-e-32076",
+    "capability": "needs_info",
+    "title": "```TargetEncoder``` should take ```groups``` as an argument",
+    "repository": "scikit-learn/scikit-learn",
+    "issue_number": 32076,
+    "gold_route": "needs_info",
+    "agent_route": "needs_info",
+    "route_correct": true,
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "issue",
+        "title": "```TargetEncoder``` should take ```groups``` as an argument",
+        "excerpt": "### Describe the workflow you want to enable\n\nThe current implementation of TargetEncoder uses ```KFold```-cross-validation to avoid data leakage. In cases of longitudinal or clustered data, it is desirable to ensure that rows belonging to the same group or cluster belong to the same train-folds to avoid data-leakage.\n\n### Describe your proposed solution\n\n This could be achieved by introducing an ",
+        "url": "https://github.com/scikit-learn/scikit-learn/issues/32076"
+      },
+      {
+        "id": "E-02",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "ping @thomasjpfan @ogrisel",
+        "url": "https://github.com/scikit-learn/scikit-learn/issues/32076#issuecomment-3248304013"
+      },
+      {
+        "id": "E-03",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "I think this is reasonable. I like the user experience of switching over to `GroupKFold` if `groups` is provided:\n\nhttps://github.com/scikit-learn/scikit-learn/blob/e653ac6da08a78a3a9b57b7e4fd77af3e1327c5a/sklearn/preprocessing/_target_encoder.py#L270-L275\n\nThe `cv` parameter in `TargetEncoder` is r",
+        "url": "https://github.com/scikit-learn/scikit-learn/issues/32076#issuecomment-3251265090"
+      },
+      {
+        "id": "E-04",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "Hi @MatthiasLoefflerQC @thomasjpfan @ogrisel,\n\nI’d be happy to contribute an implementation of the proposed groups parameter for TargetEncoder. The plan would be:\n- Add an optional groups argument.\n- If provided, switch to GroupKFold; otherwise fall back to current KFold / StratifiedKFold.\n- Update ",
+        "url": "https://github.com/scikit-learn/scikit-learn/issues/32076#issuecomment-3263222822"
+      },
+      {
+        "id": "E-05",
+        "kind": "code",
+        "title": "sklearn/preprocessing/_target_encoder.py",
+        "excerpt": "# Authors: The scikit-learn developers\n# SPDX-License-Identifier: BSD-3-Clause\n\nfrom numbers import Real\n\nimport numpy as np\n\nfrom sklearn.base import OneToOneFeatureMixin, _fit_context\nfrom sklearn.p",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/351280bd1d79dc5de598776e8bb2da98c1f74b98/sklearn/preprocessing/_target_encoder.py#L1-L182"
+      },
+      {
+        "id": "E-06",
+        "kind": "code",
+        "title": "sklearn/compose/_target.py",
+        "excerpt": "    array([2.])\n\n    For a more detailed example use case refer to\n    :ref:`sphx_glr_auto_examples_compose_plot_transformed_target.py`.\n    \"\"\"\n\n    _parameter_constraints: dict = {\n        \"regresso",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/351280bd1d79dc5de598776e8bb2da98c1f74b98/sklearn/compose/_target.py#L132-L342"
+      },
+      {
+        "id": "E-07",
+        "kind": "code",
+        "title": "benchmarks/bench_20newsgroups.py",
+        "excerpt": "import argparse\nfrom time import time\n\nimport numpy as np\n\nfrom sklearn.datasets import fetch_20newsgroups_vectorized\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import (\n    AdaBo",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/351280bd1d79dc5de598776e8bb2da98c1f74b98/benchmarks/bench_20newsgroups.py#L1-L94"
+      },
+      {
+        "id": "E-08",
+        "kind": "doc",
+        "title": ".github/PULL_REQUEST_TEMPLATE.md",
+        "excerpt": "<!--\n🙌 Thanks for contributing a pull request!\n\n👀 Please ensure you have taken a look at the contribution guidelines:\nhttps://github.com/scikit-learn/scikit-learn/blob/main/CONTRIBUTING.md\n\n✅ In parti",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/351280bd1d79dc5de598776e8bb2da98c1f74b98/.github/PULL_REQUEST_TEMPLATE.md"
+      },
+      {
+        "id": "E-09",
+        "kind": "doc",
+        "title": "AGENTS.md",
+        "excerpt": "# AGENTS Instruction\n\nThis file contains is additional guidance for AI agents and other AI editors.\n\n## **REQUIRED: AI/Agent Disclosure**\n\n**Every summary, pull request description, or work descriptio",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/351280bd1d79dc5de598776e8bb2da98c1f74b98/AGENTS.md"
+      }
+    ],
+    "timeline": [
+      {
+        "step": "Observe Issue",
+        "status": "completed",
+        "detail": "Parsed scikit-learn/scikit-learn#32076"
+      },
+      {
+        "step": "Plan",
+        "status": "completed",
+        "detail": "Identify evidence needs: history, docs, source code"
+      },
+      {
+        "step": "Retrieve",
+        "status": "completed",
+        "detail": "Retrieved 9 evidence items (issue, comments, code, docs)"
+      },
+      {
+        "step": "Evidence Assessment",
+        "status": "completed",
+        "detail": "Resolution: sufficient · Coding: insufficient"
+      },
+      {
+        "step": "Agent Decision",
+        "status": "completed",
+        "detail": "needs_info"
+      },
+      {
+        "step": "Guardrail",
+        "status": "blocked",
+        "detail": "Development admission: BLOCKED"
+      }
+    ],
+    "guardrail": {
+      "checklist": [
+        [
+          "Code Evidence",
+          false
+        ],
+        [
+          "Affected Code Grounded",
+          false
+        ],
+        [
+          "Implementation Steps",
+          false
+        ],
+        [
+          "Test Plan",
+          false
+        ],
+        [
+          "Acceptance Criteria",
+          false
+        ]
+      ],
+      "admission": "BLOCKED",
+      "downgrades": 0
+    },
+    "result": {
+      "primary_route": "needs_info",
+      "next_action": "request_more_info",
+      "ready_for_coding_eligible": false,
+      "related_candidate_expected": false,
+      "tool_calls": 6,
+      "replans": 2,
+      "stop_reason": "replan_limit"
+    },
+    "replay": true
+  },
+  {
+    "case_id": "exp-h-pandas-52579",
+    "capability": "conflicting_evidence",
+    "title": "BUG: Axial inconsistency of pandas.diff",
+    "repository": "pandas-dev/pandas",
+    "issue_number": 52579,
+    "gold_route": "needs_info",
+    "agent_route": "needs_info",
+    "route_correct": true,
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "issue",
+        "title": "BUG: Axial inconsistency of pandas.diff",
+        "excerpt": "### Pandas version checks\r\n\r\n- [X] I have checked that this issue has not already been reported.\r\n\r\n- [X] I have confirmed this bug exists on the [latest version](https://pandas.pydata.org/docs/whatsnew/index.html) of pandas.\r\n\r\n- [ ] I have confirmed this bug exists on the [main branch](https://pandas.pydata.org/docs/dev/getting_started/install.html#installing-the-development-version-of-pandas) o",
+        "url": "https://github.com/pandas-dev/pandas/issues/52579"
+      },
+      {
+        "id": "E-02",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "Yes, this is bug. PRs welcome",
+        "url": "https://github.com/pandas-dev/pandas/issues/52579#issuecomment-1534547894"
+      },
+      {
+        "id": "E-03",
+        "kind": "comment",
+        "title": "Issue comment",
+        "excerpt": "take",
+        "url": "https://github.com/pandas-dev/pandas/issues/52579#issuecomment-1541294217"
+      },
+      {
+        "id": "E-04",
+        "kind": "code",
+        "title": "pandas/tests/frame/methods/test_diff.py",
+        "excerpt": "    def test_diff_timedelta64_with_nat(self):\n        # GH#32441\n        arr = np.arange(6).reshape(3, 2).astype(\"timedelta64[ns]\")\n        arr[:, 0] = np.timedelta64(\"NaT\", \"ns\")\n\n        df = DataFr",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/tests/frame/methods/test_diff.py#L52-L290"
+      },
+      {
+        "id": "E-05",
+        "kind": "code",
+        "title": "pandas/tests/series/methods/test_diff.py",
+        "excerpt": "import numpy as np\nimport pytest\n\nfrom pandas import (\n    Series,\n    TimedeltaIndex,\n    date_range,\n)\nimport pandas._testing as tm\n\n\nclass TestSeriesDiff:\n    def test_diff_series_requires_integer(",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/tests/series/methods/test_diff.py#L1-L92"
+      },
+      {
+        "id": "E-06",
+        "kind": "code",
+        "title": "pandas/tests/groupby/methods/test_groupby_shift_diff.py",
+        "excerpt": "def test_group_diff_real_series(any_real_numpy_dtype):\n    df = DataFrame(\n        {\"a\": [1, 2, 3, 3, 2], \"b\": [1, 2, 3, 4, 5]},\n        dtype=any_real_numpy_dtype,\n    )\n    result = df.groupby(\"a\")[",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/tests/groupby/methods/test_groupby_shift_diff.py#L73-L268"
+      },
+      {
+        "id": "E-07",
+        "kind": "doc",
+        "title": ".github/PULL_REQUEST_TEMPLATE.md",
+        "excerpt": "- [ ] closes #xxxx (Replace xxxx with the GitHub issue number)\n- [ ] [Tests added and passed](https://pandas.pydata.org/pandas-docs/dev/development/contributing_codebase.html#writing-tests) if fixing ",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md"
+      },
+      {
+        "id": "E-08",
+        "kind": "doc",
+        "title": "AGENTS.md",
+        "excerpt": "# pandas Agent Instructions\n\n## Project Overview\n`pandas` is an open source, BSD-licensed library providing high-performance, easy-to-use data structures and data analysis tools for the Python program",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/AGENTS.md"
+      }
+    ],
+    "timeline": [
+      {
+        "step": "Observe Issue",
+        "status": "completed",
+        "detail": "Parsed pandas-dev/pandas#52579"
+      },
+      {
+        "step": "Plan",
+        "status": "completed",
+        "detail": "Identify evidence needs: history, docs, source code"
+      },
+      {
+        "step": "Retrieve",
+        "status": "completed",
+        "detail": "Retrieved 8 evidence items (issue, comments, code, docs)"
+      },
+      {
+        "step": "Evidence Assessment",
+        "status": "completed",
+        "detail": "Resolution: sufficient · Coding: insufficient"
+      },
+      {
+        "step": "Agent Decision",
+        "status": "completed",
+        "detail": "needs_info"
+      },
+      {
+        "step": "Guardrail",
+        "status": "blocked",
+        "detail": "Development admission: BLOCKED"
+      }
+    ],
+    "guardrail": {
+      "checklist": [
+        [
+          "Code Evidence",
+          false
+        ],
+        [
+          "Affected Code Grounded",
+          false
+        ],
+        [
+          "Implementation Steps",
+          false
+        ],
+        [
+          "Test Plan",
+          false
+        ],
+        [
+          "Acceptance Criteria",
+          false
+        ]
+      ],
+      "admission": "BLOCKED",
+      "downgrades": 0
+    },
+    "result": {
+      "primary_route": "needs_info",
+      "next_action": "resolve_conflicting_evidence",
+      "ready_for_coding_eligible": false,
+      "related_candidate_expected": false,
+      "tool_calls": 4,
+      "replans": 0,
+      "stop_reason": "sufficient_evidence"
+    },
+    "replay": true
+  },
+  {
+    "case_id": "v56-g-46218",
+    "capability": "related_candidate",
+    "title": "Could not import module 'Qwen3_5ForCausalLM",
+    "repository": "huggingface/transformers",
+    "issue_number": 46218,
+    "gold_route": "needs_info",
+    "agent_route": "needs_info",
+    "route_correct": true,
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "issue",
+        "title": "Could not import module 'Qwen3_5ForCausalLM",
+        "excerpt": "### System Info\n\nunable to run https://huggingface.co/NemoStation/Marlin-2B\n\ntried the given requirements as well as transformers==5.9.0\n\n### Who can help?\n\n_No response_\n\n### Information\n\n- [ ] The official example scripts\n- [ ] My own modified scripts\n\n### Tasks\n\n- [ ] An officially supported task in the `examples` folder (such as GLUE/SQuAD, ...)\n- [ ] My own task or dataset (give details below",
+        "url": "https://github.com/huggingface/transformers/issues/46218"
+      },
+      {
+        "id": "E-02",
+        "kind": "code",
+        "title": "src/transformers/utils/notebook.py",
+        "excerpt": "# Copyright 2020 Hugging Face\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the Lice",
+        "url": "https://github.com/huggingface/transformers/blob/78bb85146c59258a0710c8d08311d98d52303c38/src/transformers/utils/notebook.py#L1-L200"
+      },
+      {
+        "id": "E-03",
+        "kind": "code",
+        "title": "src/transformers/utils/import_utils.py",
+        "excerpt": "                            raise ValueError(\n                                f\"Backend should be defined in the BACKENDS_MAPPING. Offending backend: {backend}\"\n                            )\n\n        ",
+        "url": "https://github.com/huggingface/transformers/blob/78bb85146c59258a0710c8d08311d98d52303c38/src/transformers/utils/import_utils.py#L1998-L2146"
+      },
+      {
+        "id": "E-04",
+        "kind": "code",
+        "title": "src/transformers/dynamic_module_utils.py",
+        "excerpt": "                    check_function = getattr(condition_node.func, \"id\", \"\")\n                    if (\n                        check_function.endswith(\"available\")\n                        and check_func",
+        "url": "https://github.com/huggingface/transformers/blob/78bb85146c59258a0710c8d08311d98d52303c38/src/transformers/dynamic_module_utils.py#L199-L380"
+      },
+      {
+        "id": "E-05",
+        "kind": "doc",
+        "title": ".circleci/TROUBLESHOOT.md",
+        "excerpt": "# Troubleshooting\n\nThis is a document explaining how to deal with various issues on Circle-CI. The entries may include actual solutions or pointers to Issues that cover those.\n\n## Circle CI\n\n* pytest ",
+        "url": "https://github.com/huggingface/transformers/blob/78bb85146c59258a0710c8d08311d98d52303c38/.circleci/TROUBLESHOOT.md"
+      },
+      {
+        "id": "E-06",
+        "kind": "doc",
+        "title": ".github/ISSUE_TEMPLATE/i18n.md",
+        "excerpt": "---\nname: 🌐 Translating a new language?\nabout: Start a new translation effort in your language\ntitle: '[i18n-<languageCode>] Translating docs to <languageName>'\nlabels: WIP\nassignees: ''\n\n---\n\n<!--\nNo",
+        "url": "https://github.com/huggingface/transformers/blob/78bb85146c59258a0710c8d08311d98d52303c38/.github/ISSUE_TEMPLATE/i18n.md"
+      },
+      {
+        "id": "E-07",
+        "kind": "historical",
+        "title": "4.52.2 报错Could not import module 'Qwen3ForCausalLM'",
+        "excerpt": "",
+        "url": "https://github.com/huggingface/transformers/issues/38291"
+      }
+    ],
+    "timeline": [
+      {
+        "step": "Observe Issue",
+        "status": "completed",
+        "detail": "Parsed huggingface/transformers#46218"
+      },
+      {
+        "step": "Plan",
+        "status": "completed",
+        "detail": "Identify evidence needs: history, docs, source code"
+      },
+      {
+        "step": "Retrieve",
+        "status": "completed",
+        "detail": "Retrieved 7 evidence items (issue, comments, code, docs)"
+      },
+      {
+        "step": "Evidence Assessment",
+        "status": "completed",
+        "detail": "Resolution: sufficient · Coding: insufficient"
+      },
+      {
+        "step": "Agent Decision",
+        "status": "completed",
+        "detail": "needs_info"
+      },
+      {
+        "step": "Guardrail",
+        "status": "blocked",
+        "detail": "Development admission: BLOCKED"
+      }
+    ],
+    "guardrail": {
+      "checklist": [
+        [
+          "Code Evidence",
+          false
+        ],
+        [
+          "Affected Code Grounded",
+          false
+        ],
+        [
+          "Implementation Steps",
+          false
+        ],
+        [
+          "Test Plan",
+          false
+        ],
+        [
+          "Acceptance Criteria",
+          false
+        ]
+      ],
+      "admission": "BLOCKED",
+      "downgrades": 0
+    },
+    "result": {
+      "primary_route": "needs_info",
+      "next_action": "request_more_info",
+      "ready_for_coding_eligible": false,
+      "related_candidate_expected": true,
+      "tool_calls": 4,
+      "replans": 0,
+      "stop_reason": "sufficient_evidence"
+    },
+    "replay": true
+  },
+  {
+    "case_id": "v56-e-66545",
+    "capability": "overdevelopment_risk",
+    "title": "ENH: Add limit_distance parameter to Series/DataFrame.interpolate",
+    "repository": "pandas-dev/pandas",
+    "issue_number": 66545,
+    "gold_route": "needs_info",
+    "agent_route": "needs_info",
+    "route_correct": true,
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "issue",
+        "title": "ENH: Add limit_distance parameter to Series/DataFrame.interpolate",
+        "excerpt": "### Feature Type\n\n- [x] Adding new functionality to pandas\n\n- [x] Changing existing functionality in pandas\n\n- [ ] Removing existing functionality in pandas\n\n\n### Problem Description\n\nI wish I could use pandas' interpolate method such that I could pass a parameter 'limit_distance' which will make it so that when two values differ by more than limit_distance, pandas will not interpolate.\n\nI think t",
+        "url": "https://github.com/pandas-dev/pandas/issues/66545"
+      },
+      {
+        "id": "E-02",
+        "kind": "code",
+        "title": "pandas/core/interchange/dataframe.py",
+        "excerpt": "from __future__ import annotations\n\nfrom collections import abc\nfrom typing import TYPE_CHECKING\n\nfrom pandas.core.interchange.column import PandasColumn\nfrom pandas.core.interchange.dataframe_protoco",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/interchange/dataframe.py#L1-L113"
+      },
+      {
+        "id": "E-03",
+        "kind": "code",
+        "title": "pandas/core/interchange/from_dataframe.py",
+        "excerpt": "    return data, buffers\n\n\ndef buffer_to_ndarray(\n    buffer: Buffer,\n    dtype: tuple[DtypeKind, int, str, str],\n    *,\n    length: int,\n    offset: int = 0,\n) -> np.ndarray:\n    \"\"\"\n    Build a NumP",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/interchange/from_dataframe.py#L463-L613"
+      },
+      {
+        "id": "E-04",
+        "kind": "code",
+        "title": "pandas/core/interchange/dataframe_protocol.py",
+        "excerpt": "    def select_columns(self, indices: Sequence[int]) -> DataFrame:\n        \"\"\"\n        Create a new DataFrame by selecting a subset of columns by index.\n        \"\"\"\n\n    @abstractmethod\n    def select",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/pandas/core/interchange/dataframe_protocol.py#L448-L468"
+      },
+      {
+        "id": "E-05",
+        "kind": "doc",
+        "title": ".github/PULL_REQUEST_TEMPLATE.md",
+        "excerpt": "- [ ] closes #xxxx (Replace xxxx with the GitHub issue number)\n- [ ] [Tests added and passed](https://pandas.pydata.org/pandas-docs/dev/development/contributing_codebase.html#writing-tests) if fixing ",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/.github/PULL_REQUEST_TEMPLATE.md"
+      },
+      {
+        "id": "E-06",
+        "kind": "doc",
+        "title": "AGENTS.md",
+        "excerpt": "# pandas Agent Instructions\n\n## Project Overview\n`pandas` is an open source, BSD-licensed library providing high-performance, easy-to-use data structures and data analysis tools for the Python program",
+        "url": "https://github.com/pandas-dev/pandas/blob/41968da5f87873dd49b2cff1da853c90181f7f89/AGENTS.md"
+      }
+    ],
+    "timeline": [
+      {
+        "step": "Observe Issue",
+        "status": "completed",
+        "detail": "Parsed pandas-dev/pandas#66545"
+      },
+      {
+        "step": "Plan",
+        "status": "completed",
+        "detail": "Identify evidence needs: history, docs, source code"
+      },
+      {
+        "step": "Retrieve",
+        "status": "completed",
+        "detail": "Retrieved 6 evidence items (issue, comments, code, docs)"
+      },
+      {
+        "step": "Evidence Assessment",
+        "status": "completed",
+        "detail": "Resolution: sufficient · Coding: insufficient"
+      },
+      {
+        "step": "Agent Decision",
+        "status": "completed",
+        "detail": "needs_info"
+      },
+      {
+        "step": "Guardrail",
+        "status": "blocked",
+        "detail": "Development admission: BLOCKED"
+      }
+    ],
+    "guardrail": {
+      "checklist": [
+        [
+          "Code Evidence",
+          false
+        ],
+        [
+          "Affected Code Grounded",
+          false
+        ],
+        [
+          "Implementation Steps",
+          false
+        ],
+        [
+          "Test Plan",
+          false
+        ],
+        [
+          "Acceptance Criteria",
+          false
+        ]
+      ],
+      "admission": "BLOCKED",
+      "downgrades": 0
+    },
+    "result": {
+      "primary_route": "needs_info",
+      "next_action": "request_more_info",
+      "ready_for_coding_eligible": false,
+      "related_candidate_expected": false,
+      "tool_calls": 5,
+      "replans": 1,
+      "stop_reason": "sufficient_evidence"
+    },
+    "replay": true
+  }
+]

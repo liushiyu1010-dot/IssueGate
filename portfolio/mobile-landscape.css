@@ -1,0 +1,79 @@
+/* Portrait touch browsers use the fixed desktop viewport from mobile-viewport.js. */
+
+/* The analysis page keeps its existing 844px landscape responsive layout.
+   For the architecture page, show the same desktop reference artwork used by
+   the landscape preview, fitted to the phone width. */
+@media screen and (max-width: 900px) and (orientation: landscape) and (pointer: coarse) {
+  body:has(#architecture.active) {
+    overflow-x: hidden !important;
+  }
+
+  body:has(#architecture.active) .nav {
+    box-shadow: none !important;
+  }
+
+  body:has(#architecture.active) .nav-inner {
+    max-width: none !important;
+    min-height: clamp(42px, 6vw, 72px) !important;
+    padding-inline: min(4vw, 48px) !important;
+    gap: 2.5vw !important;
+  }
+
+  body:has(#architecture.active) .nav .logo .brand-logo-image {
+    width: clamp(78px, 12.1667vw, 146px) !important;
+  }
+
+  body:has(#architecture.active) .nav-links {
+    gap: min(2.0833vw, 25px) !important;
+  }
+
+  body:has(#architecture.active) .nav-links a {
+    font-size: clamp(8px, 1.1667vw, 14px) !important;
+  }
+
+  #architecture.active {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--bg) !important;
+  }
+
+  #architecture .arch-reference-poster {
+    position: relative !important;
+    display: block !important;
+    width: min(100%, 1322px) !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    object-fit: contain;
+    pointer-events: none !important;
+  }
+
+  #architecture .arch-detail-reference {
+    display: block !important;
+    width: min(100%, 1322px) !important;
+    height: auto !important;
+    margin: 2.6667vw auto 0 !important;
+    pointer-events: none !important;
+  }
+
+  #architecture > .arch-page-heading,
+  #architecture > .arch-board,
+  #architecture > .arch-real-trace,
+  #architecture > .arch-stack {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    max-width: 1px !important;
+    max-height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
