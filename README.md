@@ -2,49 +2,43 @@
 
 > **Evidence before action.** 在 Coding Agent 开始写代码前，先建立可追溯证据，再判断 GitHub Issue 是否具备进入开发的条件。
 
-IssueGate 为 GitHub Issue 提供证据驱动的分诊与开发准入分析。网页和桌面客户端共用同一套线上分析后端；系统只读访问 GitHub，分析结论和回复草稿始终交由维护者审核。
+IssueGate 为 GitHub Issue 提供证据驱动的分诊与开发准入分析。网页和 Windows 桌面客户端共用线上分析后端；系统只读访问 GitHub，结论和回复草稿由维护者审核。
 
-![IssueGate 架构：网页和桌面客户端共用在线分析 API，后端检索证据并执行确定性准入检查](.github/assets/issuegate-readme-architecture.svg)
+![IssueGate 系统框架：从 GitHub Issue 输入、证据检索与准入检查，到人工复核或进入 Coding Agent](.github/assets/issuegate-system-framework.png)
 
-## 当前线上版本
+## 先选对 GitHub 分支
 
-截至 **2026-11-11**，本仓库已发布从线上运行容器只读核验的完整工程源码快照。服务器文件没有因源码打包而改动。
+GitHub 仓库默认的 **main 分支不是 2026-11-11 的生产源码快照**。经线上容器只读核验的完整网页、后端和客户端工程位于独立的生产源码快照分支及 Release：
 
-| 组件 | 当前版本与核验结果 |
+- [打开生产源码快照分支](https://github.com/liushiyu1010-dot/IssueGate/tree/codex/production-source-snapshot-2026-11-11)
+- [下载完整生产源码 ZIP（约 302 MB）](https://github.com/liushiyu1010-dot/IssueGate/releases/download/source-snapshot-2026.11.11/IssueGate-Production-Source-v1.2.6-2026-11-11.zip)
+- [查看生产源码快照说明](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_SNAPSHOT_README_zh-CN.md)
+- [查看服务器运行文件核验记录](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_VERIFICATION.txt)
+- [查看完整 SHA-256 文件清单](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_PACKAGE_FILES.sha256)
+- [查看新服务器部署步骤](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/deployment/DEPLOY_FROM_SNAPSHOT.md)
+
+因此，在仓库首页看到某些目录显示“两个月前”，表示那些路径在 **main 分支**上最近一次被提交是在两个月前；它不是源码快照的打包日期，也不表示生产快照缺少这些目录。查看最新版时，请切换到上面的生产快照分支或下载对应 ZIP。
+
+## 生产快照包含什么
+
+快照于 **2026-11-11** 从线上运行容器只读采集；采集时没有修改服务器文件。
+
+| 组件 | 核验结果 |
 | --- | --- |
-| 网页与 FastAPI 后端 | 来源于当前运行的网站容器；157 个必要运行文件与容器逐一 SHA-256 一致。 |
-| 在线分析 | 网页与桌面客户端调用同一任务 API 和分析后端。 |
-| Windows 桌面客户端 | **V1.2.6**；线上下载文件与源码包中的 EXE 均为 101,551,257 字节，SHA-256 为 <code>79007b2ce954541ade66c9eb3138f092f02553db74df3f8c636bbc608ce342cc</code>。 |
-| 完整工程快照 | 包含网页、后端、客户端源码与 EXE、部署模板、依赖锁定文件和逐文件校验清单。 |
+| 网页与 FastAPI 后端 | 157 个必要运行文件逐一通过容器 SHA-256 比对；另有 1 个未被当前网页引用的旧版下载包未放入运行源码。 |
+| 网页在线分析 | 调用服务端 <code>/api/analysis-tasks</code> 创建、查询和取消分析任务。 |
+| 桌面客户端 | **V1.2.6** 的源码及线上下载 EXE 均在快照中；EXE 大小 101,551,257 字节，SHA-256 为 <code>79007b2ce954541ade66c9eb3138f092f02553db74df3f8c636bbc608ce342cc</code>。 |
+| 桌面端在线分析 | 客户端代理同样调用服务端 <code>/api/analysis-tasks</code>，复用网页的同一分析任务和执行后端。 |
+| 依赖与部署 | 含 Python 运行依赖锁、客户端依赖、环境变量模板、Docker/Caddy 配置和部署步骤。 |
 
-## 如何工作
+完整源码 ZIP 内 740 条文件哈希全部匹配清单；服务器运行文件清单中的 157 条也全部匹配。客户端 EXE 由 Git LFS 管理，GitHub 分支中保存的 LFS 对象哈希与清单一致。
 
-1. **接入 Issue**：从网页或 V1.2.6 桌面客户端提交公开 GitHub Issue。
-2. **收集证据**：后端只读获取 Issue、评论、仓库文档、源码和相关历史记录。
-3. **分析与检索**：Agent 结合 BM25、BGE-M3 和 Hybrid RRF 整理可追溯的 Evidence Snapshot。
-4. **检查准入条件**：确定性规则检查代码依据、实现目标、测试计划和验收条件。
-5. **交给维护者**：输出 <code>needs_info</code>、<code>docs_help</code> 或 <code>ready_for_coding</code> 建议，由人审核后决定下一步。
+## 在其他服务器复现
 
-IssueGate 不会自动评论、关闭或修改 GitHub Issue，也不会把关联候选直接判定为重复问题。
+请按[部署指南](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/deployment/DEPLOY_FROM_SNAPSHOT.md)安装 Docker，并使用 Python 3.12.16 和锁定的运行依赖。首次启用 BGE-M3 语义检索时，需要联网下载约 2.2 GB 模型权重并放在持久化数据目录。
 
-## 获取源码与发布文件
+源码包有意不包含真实 API 密钥、GitHub Token、用户数据库、运行日志和模型权重。部署时需自行配置密钥和数据卷。Dockerfile 使用 <code>python:3.12-slim</code> 标签，没有锁定操作系统镜像摘要，因此可以重建应用与 Python 依赖环境，但不能保证整个容器镜像逐字节相同。
 
-- [下载完整生产源码 ZIP](https://github.com/liushiyu1010-dot/IssueGate/releases/download/source-snapshot-2026.11.11/IssueGate-Production-Source-v1.2.6-2026-11-11.zip)（约 302 MB）
-- [查看源码快照分支](https://github.com/liushiyu1010-dot/IssueGate/tree/codex/production-source-snapshot-2026-11-11)
-- [查看 V1.2.6 桌面客户端 Release](https://github.com/liushiyu1010-dot/IssueGate/releases/tag/v1.2.6)
+## 客户端发布
 
-源码包内附有完整文件清单、SHA-256 汇总和运行容器核验记录：
-
-- [生产源码快照说明](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_SNAPSHOT_README_zh-CN.md)
-- [源码与线上运行文件核验记录](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_VERIFICATION.txt)
-- [完整源码文件 SHA-256 清单](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/SOURCE_PACKAGE_FILES.sha256)
-
-## 部署与复现
-
-首次在其他服务器部署，请先阅读[从源码快照部署](https://github.com/liushiyu1010-dot/IssueGate/blob/codex/production-source-snapshot-2026-11-11/deployment/DEPLOY_FROM_SNAPSHOT.md)。包内提供 Python 运行依赖锁和环境变量模板，可按说明重建服务环境。
-
-出于安全和体积考虑，源码包**不含**真实 API 密钥、GitHub Token、用户数据库或运行日志；约 2.2 GB 的 BGE-M3 权重也未打包，首次启用语义检索时会下载到持久化数据目录。部署时需自行配置密钥和可写的数据卷。
-
-## 仓库与源码说明
-
-仓库保持私有。完整源码以 2026-11-11 的生产快照分支和 Release 附件为准；线上容器的 Python 版本、依赖锁、部署环境及复现步骤均记录在快照说明中。
+[V1.2.6 桌面客户端 Release](https://github.com/liushiyu1010-dot/IssueGate/releases/tag/v1.2.6)是客户端发布；上面的 <code>source-snapshot-2026.11.11</code> Release 才是包含网页、后端和客户端的完整源码包。
