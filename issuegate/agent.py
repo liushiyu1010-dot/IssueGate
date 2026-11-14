@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 import re
 import time
 from typing import Any, Protocol, TypedDict
@@ -11,13 +10,10 @@ from langgraph.graph import END, START, StateGraph
 from issuegate.agentic import decide_next, evaluate_evidence, query_rewrite
 from issuegate.clues import TechnicalClues, extract_clues, merge_clues
 from issuegate.confidence import calculate_confidence
-from issuegate.deepseek import ModelResponseError, ModelSchemaError, RetrievalPlan, SynthesisDraft
+from issuegate.deepseek import RetrievalPlan, SynthesisDraft
 from issuegate.domain import AnalysisMode, AnalysisResult, AgentDecision, Evidence, Issue, Route
 from issuegate.guardrails import human_review_reasons, validate_grounding
 from issuegate.heuristics import analyze_issue, classify_issue
-
-logger = logging.getLogger(__name__)
-
 
 class AgentTools(Protocol):
     async def fetch_issue(self, url: str) -> Issue: ...
@@ -52,13 +48,31 @@ class AgentState(TypedDict, total=False):
     llm_calls: int
     eval_trace: list[dict[str, object]]
     retrieval_methods_used: list[str]
+    semantic_query_count: int
+    vector_hit_count: int
+    embedding_provider: str | None
+    semantic_embedding_ms: int
+    vector_search_ms: int
+    semantic_query_cache_hits: int
     needs_human_review: bool
-    planning_fallback: bool
-    synthesis_fallback: bool
 
 
 def _normalize_query(query: str) -> str:
     return " ".join(query.lower().split())
+
+
+def _semantic_seed_query(issue: Issue, max_chars: int = 2400) -> str:
+    """Keep the semantic seed representative without encoding unbounded issue bodies."""
+    title = " ".join(issue.title.split())[:512]
+    body = issue.body.strip()
+    available = max(0, max_chars - len(title) - 1)
+    if len(body) > available:
+        marker = "\n[… issue body omitted …]\n"
+        content_budget = max(0, available - len(marker))
+        tail_size = min(600, content_budget // 3)
+        head_size = max(0, content_budget - tail_size)
+        body = body[:head_size] + marker + (body[-tail_size:] if tail_size else "")
+    return f"{title}\n{body}"[:max_chars].strip()
 
 
 def _replan_tool(category: str) -> str:
@@ -70,10 +84,10 @@ def _replan_tool(category: str) -> str:
 
 
 class IssueGateAgent:
-    def __init__(self, tools: AgentTools, max_tool_calls: int = 6, max_elapsed_seconds: float | None = None, enhancer: Any | None = None, deepseek: Any | None = None, max_replans: int = 2, max_llm_calls: int = 4, max_retrieved_chunks: int = 40):
+    def __init__(self, tools: AgentTools, max_tool_calls: int = 6, max_elapsed_seconds: float | None = None, enhancer: Any | None = None, deepseek: Any | None = None, max_replans: int = 2, max_llm_calls: int = 4, max_retrieved_chunks: int = 40, require_semantic: bool = False, stage_callback: Any | None = None):
         self.tools = tools
         self.max_tool_calls = max_tool_calls
-        self.max_elapsed_seconds = max_elapsed_seconds if max_elapsed_seconds is not None else (180.0 if deepseek or enhancer else 45.0)
+        self.max_elapsed_seconds = max_elapsed_seconds if max_elapsed_seconds is not None else (360.0 if deepseek or enhancer else 45.0)
         self.enhancer = enhancer
         self.deepseek = deepseek
         # V5.3 budget: explicit caps (hard safety limits) plus the usage counters
@@ -82,7 +96,13 @@ class IssueGateAgent:
         self.max_replans = max_replans
         self.max_llm_calls = max_llm_calls
         self.max_retrieved_chunks = max_retrieved_chunks
+        self.require_semantic = require_semantic
+        self.stage_callback = stage_callback
         self.graph = self._build_graph()
+
+    def _set_stage(self, stage: str) -> None:
+        if self.stage_callback is not None:
+            self.stage_callback(stage)
 
     def _budget_state(self, state: AgentState) -> dict[str, int]:
         used = state.get("llm_calls", 0)
@@ -118,7 +138,7 @@ class IssueGateAgent:
         graph.add_edge("retrieve", "evidence_evaluate")
         graph.add_conditional_edges("evidence_evaluate", self._after_evaluate, {"replan": "replan", "synthesize": "deep_synthesize"})
         graph.add_edge("replan", "retrieve")
-        graph.add_conditional_edges("deep_synthesize", self._after_synthesis, {"guardrail": "guardrail", "fallback": "synthesize"})
+        graph.add_edge("deep_synthesize", "guardrail")
         graph.add_edge("guardrail", "human_review")
         graph.add_edge("human_review", END)
         graph.add_edge("search_docs", "synthesize")
@@ -132,11 +152,59 @@ class IssueGateAgent:
     async def _fetch(self, state: AgentState) -> dict[str, Any]:
         if not self._can_call(state):
             raise RuntimeError("工具调用预算不足，无法读取Issue")
+        self._set_stage("fetching_issue")
         started = time.perf_counter()
         issue = await self.tools.fetch_issue(state["issue_url"])
         duration_ms = int((time.perf_counter() - started) * 1000)
         current = Evidence(id=f"current-{issue.number}", kind="current_issue", repository=issue.repository, title=issue.title, excerpt=issue.body[:8000] or issue.title, url=issue.url, created_at=issue.created_at)
-        return {"issue": issue, "tool_calls": state.get("tool_calls", 0) + 1, "evidence": [current], "warnings": [], "tool_records": [{"tool": "fetch_issue", "query": state["issue_url"], "result_ids": [current.id], "retrieval_method": "direct", "duration_ms": duration_ms}]}
+        evidence = [current]
+        records: list[dict[str, object]] = [{"tool": "fetch_issue", "query": state["issue_url"], "result_ids": [current.id], "retrieval_method": "direct", "duration_ms": duration_ms}]
+        methods_used: list[str] = []
+        retriever = getattr(self.tools, "retriever", None)
+        if self.require_semantic:
+            embedder = getattr(retriever, "embedder", None)
+            if (
+                retriever is None
+                or getattr(embedder, "name", None) != "bge-m3"
+                or not bool(getattr(embedder, "is_ready", False))
+                or not bool(getattr(retriever, "semantic_enabled", False))
+            ):
+                raise RuntimeError("BGE-M3 未就绪，在线分析已停止")
+            self._set_stage("semantic_query")
+            semantic_started = time.perf_counter()
+            semantic_query = _semantic_seed_query(issue)
+            seed_evidence = await retriever.search(
+                issue=issue, query=semantic_query, methods=("vector",), k=5
+            )
+            evidence = list({item.id: item for item in [*evidence, *seed_evidence]}.values())
+            methods_used.append("vector")
+            records.append({
+                "tool": "semantic_seed",
+                "query": semantic_query[:500] or issue.title,
+                "query_char_count": len(semantic_query),
+                "result_ids": [item.id for item in seed_evidence],
+                "retrieval_method": "vector",
+                "duration_ms": int((time.perf_counter() - semantic_started) * 1000),
+                "semantic_query_count": getattr(retriever, "semantic_query_count", 0),
+                "vector_hit_count": getattr(retriever, "vector_hit_count", 0),
+                "embedding_ms": getattr(retriever, "semantic_embedding_ms", 0),
+                "vector_search_ms": getattr(retriever, "vector_search_ms", 0),
+                "query_cache_hits": getattr(retriever, "semantic_query_cache_hits", 0),
+            })
+        return {
+            "issue": issue,
+            "tool_calls": state.get("tool_calls", 0) + 1,
+            "evidence": evidence,
+            "warnings": [],
+            "tool_records": records,
+            "retrieval_methods_used": methods_used,
+            "semantic_query_count": getattr(retriever, "semantic_query_count", 0),
+            "vector_hit_count": getattr(retriever, "vector_hit_count", 0),
+            "embedding_provider": getattr(getattr(retriever, "embedder", None), "name", None),
+            "semantic_embedding_ms": getattr(retriever, "semantic_embedding_ms", 0),
+            "vector_search_ms": getattr(retriever, "vector_search_ms", 0),
+            "semantic_query_cache_hits": getattr(retriever, "semantic_query_cache_hits", 0),
+        }
 
     async def _inspect(self, state: AgentState) -> dict[str, Any]:
         category = classify_issue(state["issue"])
@@ -154,36 +222,9 @@ class IssueGateAgent:
         return "finish"
 
     async def _model_plan(self, state: AgentState) -> dict[str, Any]:
+        self._set_stage("deepseek_planning")
         started = time.perf_counter()
-        try:
-            plan = await self.deepseek.plan_retrieval(state["issue"], state["clues"])
-        except ModelResponseError as exc:
-            elapsed = int((time.perf_counter() - started) * 1000)
-            category = state["category"]
-            if category == "test_flake":
-                category = "bug"
-            tool = _replan_tool(category)
-            query = state["clues"].paths[0] if tool == "code" and state["clues"].paths else state["issue"].title
-            plan = RetrievalPlan(
-                category=category,
-                clues=state["clues"],
-                evidence_gaps=["DeepSeek 检索规划暂不可用"],
-                requested_tools=[tool],
-                queries=[query],
-                needs_retrieval=True,
-                retrieval_methods=["hybrid"],
-            )
-            logger.warning("DeepSeek retrieval planning unavailable; using deterministic retrieval (%s)", type(exc).__name__)
-            return {
-                "retrieval_plan": plan,
-                "category": category,
-                "planning_fallback": True,
-                "synthesis_fallback": True,
-                "warnings": [*state.get("warnings", []), "DeepSeek 检索规划暂不可用，已使用规则检索与规则分析；未生成模型维护方案"],
-                "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
-                "model_plan_ms": elapsed,
-                "llm_calls": state.get("llm_calls", 0) + 1,
-            }
+        plan = await self.deepseek.plan_retrieval(state["issue"], state["clues"])
         merged = merge_clues(state["clues"], plan.clues)
         duration_ms = int((time.perf_counter() - started) * 1000)
         return {"retrieval_plan": plan, "clues": merged, "category": plan.category, "model_latency_ms": duration_ms, "model_plan_ms": duration_ms, "llm_calls": state.get("llm_calls", 0) + 1}
@@ -195,6 +236,7 @@ class IssueGateAgent:
         return "retrieve"
 
     async def _retrieve(self, state: AgentState) -> dict[str, Any]:
+        self._set_stage("retrieval")
         evidence = list(state.get("evidence", []))
         calls = state.get("tool_calls", 0)
         records = list(state.get("tool_records", []))
@@ -227,11 +269,29 @@ class IssueGateAgent:
             remaining_slots = self.max_retrieved_chunks - len(evidence)
             capped = found[: max(0, min(5, remaining_slots))]
             evidence.extend(capped)
-            if method not in methods_used:
-                methods_used.append(method)
-            records.append({"tool": tool, "query": query, "result_ids": [item.id for item in found[:5]], "retrieval_method": method, "duration_ms": int((time.perf_counter() - tool_started) * 1000)})
+            retriever = getattr(self.tools, "retriever", None)
+            actual_method = (
+                "direct_github_api"
+                if tool in {"code", "discussion"}
+                else getattr(retriever, "last_search_method", None) or method
+            )
+            if actual_method not in methods_used:
+                methods_used.append(actual_method)
+            records.append({"tool": tool, "query": query, "result_ids": [item.id for item in found[:5]], "retrieval_method": actual_method, "duration_ms": int((time.perf_counter() - tool_started) * 1000)})
         unique = {item.id: item for item in evidence}
-        return {"evidence": list(unique.values()), "tool_calls": calls, "tool_records": records, "retrieval_methods_used": methods_used}
+        retriever = getattr(self.tools, "retriever", None)
+        return {
+            "evidence": list(unique.values()),
+            "tool_calls": calls,
+            "tool_records": records,
+            "retrieval_methods_used": methods_used,
+            "semantic_query_count": getattr(retriever, "semantic_query_count", state.get("semantic_query_count", 0)),
+            "vector_hit_count": getattr(retriever, "vector_hit_count", state.get("vector_hit_count", 0)),
+            "embedding_provider": getattr(getattr(retriever, "embedder", None), "name", state.get("embedding_provider")),
+            "semantic_embedding_ms": getattr(retriever, "semantic_embedding_ms", state.get("semantic_embedding_ms", 0)),
+            "vector_search_ms": getattr(retriever, "vector_search_ms", state.get("vector_search_ms", 0)),
+            "semantic_query_cache_hits": getattr(retriever, "semantic_query_cache_hits", state.get("semantic_query_cache_hits", 0)),
+        }
 
     async def _evidence_evaluate(self, state: AgentState) -> dict[str, Any]:
         elapsed_ms = int((time.perf_counter() - state["started_at"]) * 1000)
@@ -273,8 +333,6 @@ class IssueGateAgent:
         }
 
     def _after_evaluate(self, state: AgentState) -> str:
-        if state.get("planning_fallback"):
-            return "synthesize"
         decision = state.get("agent_decision")
         if decision is not None:
             return "synthesize" if decision.decision == "stop" else "replan"
@@ -314,36 +372,12 @@ class IssueGateAgent:
         return {"retrieval_plan": new_plan, "replan_count": replan_count, "query_history": query_history, "tool_records": records}
 
     async def _deep_synthesize(self, state: AgentState) -> dict[str, Any]:
-        if state.get("synthesis_fallback"):
-            return {}
+        self._set_stage("deepseek_synthesis")
         started = time.perf_counter()
-        try:
-            draft = await self.deepseek.synthesize(state["issue"], state["evidence"], state.get("tool_records", []))
-        except ModelSchemaError:
-            elapsed = int((time.perf_counter() - started) * 1000)
-            return {
-                "synthesis_fallback": True,
-                "warnings": [*state.get("warnings", []), "DeepSeek 结构化输出连续两次未通过 Schema 校验，已切换为规则结果；未生成维护方案"],
-                "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
-                "llm_calls": state.get("llm_calls", 0) + 1,
-            }
-        except ModelResponseError as exc:
-            elapsed = int((time.perf_counter() - started) * 1000)
-            reason = str(exc)
-            logger.warning("DeepSeek synthesis unavailable; using rule-based analysis (%s)", reason)
-            return {
-                "synthesis_fallback": True,
-                "warnings": [*state.get("warnings", []), f"DeepSeek 本次未能生成可用的维护方案（{reason}），已切换为规则分析；结果未包含模型生成的维护方案"],
-                "model_latency_ms": state.get("model_latency_ms", 0) + elapsed,
-                "llm_calls": state.get("llm_calls", 0) + 1,
-            }
+        draft = await self.deepseek.synthesize(state["issue"], state["evidence"], state.get("tool_records", []))
         synthesis_ms = int((time.perf_counter() - started) * 1000)
         model_ms = state.get("model_latency_ms", 0) + synthesis_ms
         return {"synthesis_draft": draft, "model_latency_ms": model_ms, "llm_calls": state.get("llm_calls", 0) + 1}
-
-    @staticmethod
-    def _after_synthesis(state: AgentState) -> str:
-        return "fallback" if state.get("synthesis_fallback") else "guardrail"
 
     async def _guardrail(self, state: AgentState) -> dict[str, Any]:
         draft = state["synthesis_draft"]
@@ -412,8 +446,14 @@ class IssueGateAgent:
             stop_reason=state.get("stop_reason"),
             eval_trace=state.get("eval_trace", []),
             retrieval_methods_used=state.get("retrieval_methods_used", []),
+            semantic_query_count=state.get("semantic_query_count", 0),
+            vector_hit_count=state.get("vector_hit_count", 0),
+            embedding_provider=state.get("embedding_provider"),
+            semantic_embedding_ms=state.get("semantic_embedding_ms", 0),
+            vector_search_ms=state.get("vector_search_ms", 0),
+            semantic_query_cache_hits=state.get("semantic_query_cache_hits", 0),
             replan_count=state.get("replan_count", 0),
-            timing_breakdown_ms={"model_plan": state.get("model_plan_ms", 0), "retrieval": sum(int(item.get("duration_ms", 0)) for item in state.get("tool_records", [])[1:]), "model_synthesis": state.get("model_latency_ms", 0) - state.get("model_plan_ms", 0), "model_total": state.get("model_latency_ms", 0), "total": max(0, int((time.perf_counter() - state["started_at"]) * 1000))},
+            timing_breakdown_ms={"model_plan": state.get("model_plan_ms", 0), "retrieval": sum(int(item.get("duration_ms", 0)) for item in state.get("tool_records", [])[1:]), "semantic_embedding": state.get("semantic_embedding_ms", 0), "vector_search": state.get("vector_search_ms", 0), "model_synthesis": state.get("model_latency_ms", 0) - state.get("model_plan_ms", 0), "model_total": state.get("model_latency_ms", 0), "total": max(0, int((time.perf_counter() - state["started_at"]) * 1000))},
         )
         result.timing_breakdown_ms["total"] = result.elapsed_ms
         return {"result": result}
@@ -456,7 +496,9 @@ class IssueGateAgent:
             return {"warnings": [*state.get("warnings", []), "已达到工具调用预算，跳过文档检索"]}
         started = time.perf_counter()
         found = await self.tools.search_docs(state["issue"], state["issue"].title)
-        record = {"tool": "docs", "query": state["issue"].title, "result_ids": [item.id for item in found[:5]], "retrieval_method": "hybrid", "duration_ms": int((time.perf_counter() - started) * 1000)}
+        retriever = getattr(self.tools, "retriever", None)
+        method = getattr(retriever, "last_search_method", None) or "hybrid"
+        record = {"tool": "docs", "query": state["issue"].title, "result_ids": [item.id for item in found[:5]], "retrieval_method": method, "duration_ms": int((time.perf_counter() - started) * 1000)}
         return {"evidence": [*state.get("evidence", []), *found[:5]], "tool_calls": state.get("tool_calls", 0) + 1, "tool_records": [*state.get("tool_records", []), record]}
 
     async def _search_issues(self, state: AgentState) -> dict[str, Any]:
@@ -464,7 +506,9 @@ class IssueGateAgent:
             return {"warnings": [*state.get("warnings", []), "已达到工具调用预算，跳过历史Issue检索"]}
         started = time.perf_counter()
         found = await self.tools.search_issues(state["issue"], state["issue"].title)
-        record = {"tool": "history", "query": state["issue"].title, "result_ids": [item.id for item in found[:5]], "retrieval_method": "hybrid", "duration_ms": int((time.perf_counter() - started) * 1000)}
+        retriever = getattr(self.tools, "retriever", None)
+        method = getattr(retriever, "last_search_method", None) or "hybrid"
+        record = {"tool": "history", "query": state["issue"].title, "result_ids": [item.id for item in found[:5]], "retrieval_method": method, "duration_ms": int((time.perf_counter() - started) * 1000)}
         return {"evidence": [*state.get("evidence", []), *found[:5]], "tool_calls": state.get("tool_calls", 0) + 1, "tool_records": [*state.get("tool_records", []), record]}
 
     async def _synthesize(self, state: AgentState) -> dict[str, Any]:
@@ -474,13 +518,7 @@ class IssueGateAgent:
         elapsed_ms = max(0, int((time.perf_counter() - state["started_at"]) * 1000))
         result = analyze_issue(state["issue"], state.get("evidence", []), state.get("tool_calls", 0), elapsed_ms)
         result.warnings.extend(warnings)
-        if state.get("synthesis_fallback"):
-            result.analysis_mode = AnalysisMode.RULE_FALLBACK
-            result.model_used = getattr(self.deepseek, "model", None)
-            result.model_latency_ms = state.get("model_latency_ms", 0)
-            result.model_calls = list(getattr(self.deepseek, "call_records", []))
-            result.maintenance_plan = None
-        elif self.enhancer:
+        if self.enhancer:
             result = await self.enhancer.enhance(result)
         result.elapsed_ms = max(0, int((time.perf_counter() - state["started_at"]) * 1000))
         result.tool_trace = state.get("tool_records", [])
@@ -492,8 +530,6 @@ class IssueGateAgent:
             "issue_url": str(issue_url), "tool_calls": 0, "evidence": [], "warnings": [],
             "started_at": time.perf_counter(), "replan_count": 0, "query_history": [],
             "eval_trace": [], "retrieval_methods_used": [], "needs_human_review": False,
-            "planning_fallback": False,
-            "synthesis_fallback": False,
         }
         try:
             state = await asyncio.wait_for(self.graph.ainvoke(initial_state), timeout=self.max_elapsed_seconds)

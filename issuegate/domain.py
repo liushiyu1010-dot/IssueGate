@@ -308,6 +308,12 @@ class AnalysisResult(BaseModel):
     secondary_actions: list[str] = Field(default_factory=list)
     eval_trace: list[dict[str, object]] = Field(default_factory=list)
     retrieval_methods_used: list[str] = Field(default_factory=list)
+    semantic_query_count: int = Field(default=0, ge=0)
+    vector_hit_count: int = Field(default=0, ge=0)
+    embedding_provider: str | None = None
+    semantic_embedding_ms: int = Field(default=0, ge=0)
+    vector_search_ms: int = Field(default=0, ge=0)
+    semantic_query_cache_hits: int = Field(default=0, ge=0)
     replan_count: int = Field(default=0, ge=0)
     analysis_id: str | None = None
     human_reviews: list[HumanReviewDecision] = Field(default_factory=list)

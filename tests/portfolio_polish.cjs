@@ -34,6 +34,8 @@ const fs=require('node:fs');
   assert.equal(await page.locator('#copy-reply').textContent(),'复制回复');
   await page.route('**/api/models',r=>r.abort());
   await page.reload();await page.waitForFunction(()=>document.getElementById('model-select').textContent.includes('默认模型'));
+  assert.match(await page.locator('#backend-status').textContent(),/服务已连接/,'A model-catalog failure must not erase a healthy backend connection');
+  assert.doesNotMatch(await page.locator('#model-hint').textContent(),/后端未连接|本地规则模式/,'A healthy backend with a temporary catalog failure must keep the service-default path visible');
   await page.locator('#url-input').fill('https://github.com/test/repo/issues/1');await page.locator('#analyze-btn').click();
   await page.getByRole('button',{name:'重新分析',exact:true}).waitFor();
   assert.equal(requests.at(-1).model,null);

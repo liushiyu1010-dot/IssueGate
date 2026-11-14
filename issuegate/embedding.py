@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import threading
+from collections import OrderedDict
 from typing import Protocol
 
 from issuegate.runtime import configure_model_cache
@@ -80,12 +81,15 @@ class BgeM3EmbeddingProvider:
     name = "bge-m3"
     dim = EMBEDDING_DIM
 
-    def __init__(self, model_name: str = "BAAI/bge-m3", batch_size: int = 32):
+    def __init__(self, model_name: str = "BAAI/bge-m3", batch_size: int = 32, query_cache_size: int = 256):
         self.model_name = model_name
         self.batch_size = batch_size
+        self.query_cache_size = max(0, int(query_cache_size))
         self._model: object | None = None
         self._model_lock = threading.Lock()
         self._encode_lock = threading.Lock()
+        self._query_cache: OrderedDict[str, tuple[float, ...]] = OrderedDict()
+        self._query_cache_lock = threading.Lock()
         self._status = "not_ready"
         self._warmup_task: asyncio.Task[None] | None = None
         self._warmup_lock = threading.Lock()
@@ -167,6 +171,30 @@ class BgeM3EmbeddingProvider:
             self._status = "failed"
             raise
         return [row.tolist() for row in matrix]
+
+    async def embed_query(self, text: str) -> tuple[list[float], bool]:
+        """Embed one retrieval query, reusing a bounded process-local vector cache."""
+        cache_key = hashlib.sha256(f"{self.model_name}\0{text}".encode("utf-8")).hexdigest()
+        if self.query_cache_size:
+            with self._query_cache_lock:
+                cached = self._query_cache.get(cache_key)
+                if cached is not None:
+                    self._query_cache.move_to_end(cache_key)
+                    return list(cached), True
+
+        vector = (await self.embed([text]))[0]
+        if not self.query_cache_size:
+            return vector, False
+        with self._query_cache_lock:
+            # Another analysis may have encoded the same query concurrently.
+            cached = self._query_cache.get(cache_key)
+            if cached is not None:
+                self._query_cache.move_to_end(cache_key)
+                return list(cached), True
+            self._query_cache[cache_key] = tuple(vector)
+            while len(self._query_cache) > self.query_cache_size:
+                self._query_cache.popitem(last=False)
+        return vector, False
 
     def _encode(self, model: object, texts: list[str]):
         # SentenceTransformer model instances are not guaranteed to support

@@ -1,0 +1,86 @@
+/* Raster icon sizing with optical centering. PNG pixels remain unchanged. */
+.ig-evidence-list .ig-ev-icon {
+  --icon-size: 20px;
+  --icon-scale: 1;
+  --optical-x: 0%;
+  --optical-y: 0%;
+  position: relative;
+  display: inline-block;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  flex: 0 0 var(--icon-size);
+  overflow: hidden;
+  vertical-align: middle;
+  background: transparent;
+}
+.ig-evidence-list .ig-ev-icon > img {
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(calc(-50% + var(--optical-x)), calc(-50% + var(--optical-y))) scale(var(--icon-scale));
+  transform-origin: center;
+}
+
+.ig-evidence-list .ig-ev-icon--search-evidence {
+  --icon-size: 20px;
+  --icon-scale: 1.31538;
+  --optical-x: -0.83916%;
+  --optical-y: -0.78671%;
+}
+
+.ig-evidence-list .ig-ev-icon--history-link {
+  --icon-size: 22px;
+  --icon-scale: 1.42680;
+  --optical-x: -4.60809%;
+  --optical-y: -1.42225%;
+}
+
+.ig-evidence-list .ig-ev-icon--evidence-document {
+  --icon-size: 22px;
+  --icon-scale: 1.72305;
+  --optical-x: 0.00000%;
+  --optical-y: -1.99237%;
+}
+
+.ig-evidence-list .ig-ev-icon--judgment-purpose {
+  --icon-size: 20px;
+  --icon-scale: 1.30776;
+  --optical-x: -1.09502%;
+  --optical-y: -1.92932%;
+}
+
+.ig-evidence-list .ig-ev-icon--relation-branch {
+  --icon-size: 20px;
+  --icon-scale: 1.44138;
+  --optical-x: -0.05747%;
+  --optical-y: -3.21839%;
+}
+
+.ig-evidence-list .ig-ev-icon--verification-help {
+  --icon-size: 20px;
+  --icon-scale: 1.33090;
+  --optical-x: 0.15920%;
+  --optical-y: 0.10613%;
+}
+
+.ig-evidence-list .ig-ev-icon--relation-pending {
+  --icon-size: 14px;
+  --icon-scale: 1.04114;
+  --optical-x: -6.14391%;
+  --optical-y: -3.86070%;
+}
+
+.ig-evidence-list .ig-ev-icon--external-link {
+  --icon-size: 14px;
+  --icon-scale: 1.34038;
+  --optical-x: -0.10689%;
+  --optical-y: -3.68765%;
+}
+
+.ig-evidence-list .ig-ev-fact .ig-ev-icon { --icon-size: 20px; }

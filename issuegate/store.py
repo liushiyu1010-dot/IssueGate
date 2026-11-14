@@ -35,9 +35,9 @@ def _row_to_chunk(row: sqlite3.Row) -> Chunk:
 
 # Schema version tracked via PRAGMA user_version. Each entry is a list of
 # statements applied atomically (same connection) when its version exceeds the
-# current user_version, then the version is bumped. Only additive, idempotent
-# DDL belongs here — never destructive changes to existing FTS5 tables.
-SCHEMA_VERSION = 2
+# current user_version, then the version is bumped. Migrations must preserve
+# user data; never rebuild or destructively change the FTS5 evidence tables.
+SCHEMA_VERSION = 5
 
 _MIGRATIONS: tuple[tuple[int, tuple[str, ...]], ...] = (
     (
@@ -72,6 +72,68 @@ _MIGRATIONS: tuple[tuple[int, tuple[str, ...]], ...] = (
         "CREATE TABLE IF NOT EXISTS analysis_snapshots(analysis_id TEXT PRIMARY KEY, payload TEXT NOT NULL)",
         "CREATE TABLE IF NOT EXISTS human_reviews(review_id TEXT PRIMARY KEY, analysis_id TEXT NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0)",
         "CREATE INDEX IF NOT EXISTS idx_reviews_analysis ON human_reviews(analysis_id)",
+    )),
+    (3, (
+        """
+        CREATE TABLE IF NOT EXISTS analysis_tasks(
+            task_id TEXT PRIMARY KEY,
+            idempotency_key TEXT NOT NULL UNIQUE,
+            request_json TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('queued', 'running', 'succeeded', 'failed', 'cancelled')),
+            stage TEXT NOT NULL,
+            model TEXT NOT NULL,
+            submitted_at TEXT NOT NULL,
+            started_at TEXT,
+            finished_at TEXT,
+            analysis_id TEXT,
+            error_code TEXT,
+            error_summary TEXT,
+            attempt_counts_json TEXT NOT NULL DEFAULT '{}',
+            diagnostics_json TEXT NOT NULL DEFAULT '{}'
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_analysis_tasks_queue ON analysis_tasks(status, submitted_at)",
+    )),
+    (4, (
+        """
+        CREATE TABLE analysis_tasks_v4(
+            task_id TEXT PRIMARY KEY,
+            idempotency_key TEXT NOT NULL UNIQUE,
+            request_json TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('queued', 'running', 'succeeded', 'failed', 'cancelled')),
+            stage TEXT NOT NULL,
+            model TEXT NOT NULL,
+            submitted_at TEXT NOT NULL,
+            started_at TEXT,
+            finished_at TEXT,
+            analysis_id TEXT,
+            error_code TEXT,
+            error_summary TEXT,
+            attempt_counts_json TEXT NOT NULL DEFAULT '{}',
+            diagnostics_json TEXT NOT NULL DEFAULT '{}'
+        )
+        """,
+        """
+        INSERT INTO analysis_tasks_v4(
+            task_id, idempotency_key, request_json, status, stage, model, submitted_at,
+            started_at, finished_at, analysis_id, error_code, error_summary,
+            attempt_counts_json, diagnostics_json
+        ) SELECT task_id, idempotency_key, request_json, status, stage, model, submitted_at,
+            started_at, finished_at, analysis_id, error_code, error_summary,
+            attempt_counts_json, diagnostics_json FROM analysis_tasks
+        """,
+        "DROP TABLE analysis_tasks",
+        "ALTER TABLE analysis_tasks_v4 RENAME TO analysis_tasks",
+        "CREATE INDEX idx_analysis_tasks_queue ON analysis_tasks(status, submitted_at)",
+    )),
+    (5, (
+        """
+        CREATE TABLE IF NOT EXISTS analysis_task_cancellations(
+            idempotency_key TEXT PRIMARY KEY,
+            requested_at TEXT NOT NULL
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_analysis_task_cancellations_requested ON analysis_task_cancellations(requested_at)",
     )),
 )
 

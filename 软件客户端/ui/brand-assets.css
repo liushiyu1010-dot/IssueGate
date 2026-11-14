@@ -1,0 +1,82 @@
+/* IssueGate raster brand assets.
+ * Keep this stylesheet beside the assets/ directory.
+ * The viewport removes transparent canvas margins without changing PNG bytes.
+ */
+.ig-brand-logo,
+.ig-brand-symbol {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  vertical-align: middle;
+  color: var(--ig-brand-ink, #302d41);
+}
+
+.ig-brand-logo {
+  --ig-logo-height: 28px;
+  --ig-source-width: 1774;
+  --ig-source-height: 887;
+  --ig-crop-left: 160;
+  --ig-crop-top: 339;
+  --ig-crop-width: 1456;
+  --ig-crop-height: 219;
+  --ig-brand-source: url("/assets/brand/assets/issuegate-logo-transparent.png");
+  width: calc(var(--ig-logo-height) * 6.6484018265);
+  height: var(--ig-logo-height);
+}
+
+.ig-brand-symbol {
+  --ig-symbol-height: 28px;
+  --ig-source-width: 1254;
+  --ig-source-height: 1254;
+  --ig-crop-left: 144;
+  --ig-crop-top: 186;
+  --ig-crop-width: 967;
+  --ig-crop-height: 886;
+  --ig-brand-source: url("/assets/brand/assets/issuegate-symbol-transparent.png");
+  width: calc(var(--ig-symbol-height) * 1.0914221219);
+  height: var(--ig-symbol-height);
+}
+
+.ig-brand-logo > .ig-brand-image,
+.ig-brand-logo.ig-brand-mask::before {
+  width: 121.8406593407%;
+  height: 405.0228310502%;
+  left: -10.9890109890%;
+  top: -154.7945205479%;
+}
+
+.ig-brand-symbol > .ig-brand-image,
+.ig-brand-symbol.ig-brand-mask::before {
+  width: 129.6794208893%;
+  height: 141.5349887133%;
+  left: -14.8914167528%;
+  top: -20.9932279910%;
+}
+
+.ig-brand-logo > .ig-brand-image,
+.ig-brand-symbol > .ig-brand-image {
+  display: block;
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  object-fit: fill;
+}
+
+.ig-brand-mask::before {
+  content: "";
+  position: absolute;
+  display: block;
+  background-color: currentColor;
+  -webkit-mask-image: var(--ig-brand-source);
+  mask-image: var(--ig-brand-source);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
+}
+

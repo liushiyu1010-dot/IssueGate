@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import asyncio
+import inspect
 import re
 import os
+from typing import Callable
 from typing import Any
 
 from issuegate.agent import IssueGateAgent
@@ -10,10 +13,42 @@ from issuegate.deepseek import DeepSeekClient
 from issuegate.domain import AnalysisResult, Evidence, Issue
 from issuegate.embedding import get_embedding_provider
 from issuegate.github import GitHubClient, GitHubError, parse_issue_url
+from issuegate.llm import ModelInvocationError
 from issuegate.retrieval import HybridRetriever
 from issuegate.secrets import deepseek_api_key, github_token
 from issuegate.store import EvidenceStore
 from issuegate.vectorstore import get_vector_store
+
+
+class BgeM3UnavailableError(RuntimeError):
+    """Live analysis cannot proceed unless real BGE-M3 is ready."""
+
+
+async def ensure_bge_m3_ready(embedder) -> None:
+    if embedder is None or getattr(embedder, "name", None) != "bge-m3":
+        raise BgeM3UnavailableError("BGE-M3 语义模型未启用，在线分析已停止")
+    if bool(getattr(embedder, "is_ready", False)):
+        return
+    try:
+        timeout = max(0.01, float(os.getenv("ISSUEGATE_BGE_M3_READY_TIMEOUT_SECONDS", "900")))
+        start_background_warmup = getattr(embedder, "start_background_warmup", None)
+        pending_warmup = start_background_warmup() if callable(start_background_warmup) else None
+        if asyncio.isfuture(pending_warmup):
+            # A request timing out must not cancel the shared startup warmup;
+            # later tasks can await the same model load instead of restarting it.
+            pending_warmup = asyncio.shield(pending_warmup)
+        elif not inspect.isawaitable(pending_warmup):
+            warmup = getattr(embedder, "warmup", None)
+            if not callable(warmup):
+                raise BgeM3UnavailableError("BGE-M3 语义模型尚未就绪，在线分析已停止")
+            pending_warmup = warmup()
+        await asyncio.wait_for(pending_warmup, timeout=timeout)
+    except asyncio.TimeoutError as exc:
+        raise BgeM3UnavailableError("BGE-M3 模型加载超时，在线分析已停止") from exc
+    except Exception as exc:
+        raise BgeM3UnavailableError("BGE-M3 模型加载失败，在线分析已停止") from exc
+    if not bool(getattr(embedder, "is_ready", False)):
+        raise BgeM3UnavailableError("BGE-M3 模型加载失败，在线分析已停止")
 
 
 def deepseek_settings() -> tuple[str | None, str, str]:
@@ -24,10 +59,10 @@ def deepseek_settings() -> tuple[str | None, str, str]:
     )
 
 
-def build_hybrid_retriever(store: EvidenceStore | None = None) -> HybridRetriever:
+def build_hybrid_retriever(store: EvidenceStore | None = None, *, embedder=None) -> HybridRetriever:
     store = store or EvidenceStore()
     vector = get_vector_store(store.path)
-    embedder = get_embedding_provider()
+    embedder = embedder or get_embedding_provider()
     if embedder is not None and hasattr(embedder, "start_background_warmup"):
         embedder.start_background_warmup()
     return HybridRetriever(store, vector, embedder)
@@ -119,19 +154,24 @@ async def analyze_github_issue(
     *,
     model: str | None = None,
     allowed_models: set[str] | None = None,
+    stage_callback: Callable[[str], None] | None = None,
 ) -> AnalysisResult:
     if model is not None and allowed_models is not None and model not in allowed_models:
         raise ValueError("所选模型不在服务端当前可用模型列表中")
     api_key, configured_model, base_url = deepseek_settings()
-    deepseek = None
-    if api_key:
-        deepseek = DeepSeekClient(
-            api_key=api_key,
-            model=model or configured_model,
-            base_url=base_url,
-        )
+    if not api_key:
+        raise ModelInvocationError("DeepSeek API Key 未配置，在线分析无法调用模型")
+    if stage_callback is not None:
+        stage_callback("bge_m3_preflight")
+    embedder = get_embedding_provider()
+    await ensure_bge_m3_ready(embedder)
     store = EvidenceStore()
-    retriever = build_hybrid_retriever(store)
+    retriever = build_hybrid_retriever(store, embedder=embedder)
+    deepseek = DeepSeekClient(
+        api_key=api_key,
+        model=model or configured_model,
+        base_url=base_url,
+    )
     # Live 分析走真实 GitHub 抓取 + BGE-M3 + DeepSeek，单 case 常超过 Agent 默认 180s 预算。
     # 这里只调大执行时间预算（可配置），不动 Agent 决策逻辑 / RAG / Guardrail。
     max_elapsed_seconds = float(os.getenv("ISSUEGATE_MAX_ELAPSED_SECONDS", "600"))
@@ -140,4 +180,6 @@ async def analyze_github_issue(
             GitHubTools(client, store=store, retriever=retriever),
             deepseek=deepseek,
             max_elapsed_seconds=max_elapsed_seconds,
+            require_semantic=True,
+            stage_callback=stage_callback,
         ).analyze(issue_url)

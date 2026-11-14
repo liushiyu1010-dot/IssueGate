@@ -61,11 +61,11 @@ async def test_invalid_response_is_controlled_and_does_not_leak_key():
     assert "super-secret-key" not in str(caught.value)
 
 
-def test_default_synthesis_deadline_is_bounded_for_interactive_fallback():
+def test_model_stage_deadlines_leave_room_for_transient_retries():
     client = DeepSeekClient("key")
 
-    assert client.stage_timeouts["retrieval"] == 30.0
-    assert client.stage_timeouts["synthesis"] == 100.0
+    assert client.stage_timeouts["retrieval"] == 90.0
+    assert client.stage_timeouts["synthesis"] == 180.0
 
 
 @pytest.mark.asyncio
@@ -87,7 +87,7 @@ async def test_json_stage_timeout_is_recorded_when_outer_deadline_cancels_call()
 
 
 @pytest.mark.asyncio
-async def test_slow_model_read_budget_and_timeout_not_restarted():
+async def test_read_timeout_retries_are_bounded_by_three_attempts():
     calls = []
     def handler(request):
         calls.append(request.extensions["timeout"])
@@ -95,9 +95,33 @@ async def test_slow_model_read_budget_and_timeout_not_restarted():
     client = DeepSeekClient("key", transport=httpx.MockTransport(handler))
     with pytest.raises(ModelResponseError, match="超时"):
         await client._call("system", "user")
-    assert len(calls) == 1
-    assert calls[0]["read"] == 120
-    assert calls[0]["connect"] == 10
+    assert len(calls) == 3
+    assert all(call["read"] == 60 for call in calls)
+    assert all(call["connect"] == 10 for call in calls)
+    assert client.call_records[-1]["attempts"] == 3
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_retry_waits_for_retry_after(monkeypatch):
+    delays = []
+    calls = 0
+
+    async def record_sleep(delay):
+        delays.append(delay)
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(429, headers={"Retry-After": "2"})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]})
+
+    monkeypatch.setattr(asyncio, "sleep", record_sleep)
+    client = DeepSeekClient("key", transport=httpx.MockTransport(handler))
+
+    assert await client._call("system", "user", stage="retrieval") == "{}"
+    assert calls == 2
+    assert delays == [2.0]
 
 
 @pytest.mark.asyncio
@@ -198,6 +222,24 @@ async def test_http_error_records_only_safe_provider_metadata():
 
 @pytest.mark.asyncio
 async def test_failed_call_does_not_overwrite_previous_success_record():
+    responses = iter([
+        httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}),
+        httpx.Response(200, json={"choices": []}),
+    ])
+    client = DeepSeekClient("key", transport=httpx.MockTransport(lambda request: next(responses)))
+
+    await client._call("system", "first request", stage="retrieval")
+    with pytest.raises(ModelResponseError, match="choices"):
+        await client._call("system", "second request", stage="retrieval")
+
+    assert len(client.call_records) == 2
+    assert client.call_records[0]["output_chars"] == 2
+    assert "status" not in client.call_records[0]
+    assert client.call_records[1]["status"] == "invalid_response"
+
+
+@pytest.mark.asyncio
+async def test_failed_call_does_not_overwrite_previous_success_record():
     calls = 0
 
     def handler(request):
@@ -288,7 +330,7 @@ async def test_stage_deadline_includes_previous_retry_time():
             return httpx.Response(503)
         return httpx.Response(200, json={'choices':[{'message':{'content':'{}'}}]})
     client = DeepSeekClient('secret', transport=httpx.MockTransport(handler))
-    client.stage_timeouts = {'retrieval':0.25, 'synthesis':0.25}
+    client.stage_timeouts = {'retrieval':0.5, 'synthesis':0.5}
     with pytest.raises(ModelResponseError, match='总时限'):
         await client._call('system','user')
     assert len(requests) == 2

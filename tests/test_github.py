@@ -3,7 +3,14 @@ import asyncio
 import httpx
 import pytest
 
-from issuegate.github import GitHubClient, GitHubError, parse_issue_url, validate_repo_path
+from issuegate.github import (
+    GitHubClient,
+    GitHubError,
+    GitHubIssueNotFoundError,
+    GitHubPullRequestError,
+    parse_issue_url,
+    validate_repo_path,
+)
 
 
 def test_parse_issue_url():
@@ -36,6 +43,45 @@ async def test_fetch_issue_translates_rate_limit():
     client = GitHubClient(transport=httpx.MockTransport(lambda request: httpx.Response(403, headers={"x-ratelimit-remaining": "0"})))
     with pytest.raises(GitHubError, match="限流"):
         await client.fetch_issue("a", "b", 3)
+
+
+@pytest.mark.asyncio
+async def test_fetch_issue_reports_missing_public_issue_as_not_found():
+    client = GitHubClient(transport=httpx.MockTransport(lambda request: httpx.Response(404)))
+
+    with pytest.raises(GitHubIssueNotFoundError, match="公开 Issue"):
+        await client.fetch_issue("a", "b", 8866)
+
+
+@pytest.mark.asyncio
+async def test_fetch_issue_reports_pull_request_as_wrong_target_type():
+    client = GitHubClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, json={
+        "number": 8865,
+        "title": "PR instead of issue",
+        "pull_request": {"url": "https://api.github.com/repos/a/b/pulls/8865"},
+    })))
+
+    with pytest.raises(GitHubPullRequestError, match="不是 Issue"):
+        await client.fetch_issue("a", "b", 8865)
+
+
+@pytest.mark.asyncio
+async def test_retries_public_request_without_rejected_github_token():
+    authorization_headers = []
+
+    def handler(request):
+        authorization_headers.append(request.headers.get("authorization"))
+        if request.headers.get("authorization"):
+            return httpx.Response(401)
+        return httpx.Response(200, json={"number": 3, "title": "Broken", "body": "details", "html_url": "https://github.com/a/b/issues/3", "state": "open", "labels": [], "created_at": "2026-01-02T00:00:00Z"})
+
+    client = GitHubClient(token="rejected-token", transport=httpx.MockTransport(handler))
+    issue = await client.fetch_issue("a", "b", 3)
+    await client.fetch_issue("a", "b", 3)
+    await client.close()
+
+    assert issue.title == "Broken"
+    assert authorization_headers == ["Bearer rejected-token", None, None]
 
 
 @pytest.mark.asyncio

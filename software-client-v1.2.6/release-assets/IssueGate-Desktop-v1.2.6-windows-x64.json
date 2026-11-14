@@ -1,0 +1,22 @@
+{
+  "app": "IssueGate Desktop",
+  "version": "1.2.6",
+  "platform": "Windows",
+  "architecture": "x64",
+  "distribution": "single-file",
+  "filename": "IssueGate-Desktop-v1.2.6-windows-x64.exe",
+  "mime_type": "application/octet-stream",
+  "size_bytes": 101551257,
+  "sha256": "79007b2ce954541ade66c9eb3138f092f02553db74df3f8c636bbc608ce342cc",
+  "bundled_api_key": false,
+  "retrieval": "Server-side BM25 + BGE-M3 (online task API)",
+  "embedding_model": "BAAI/bge-m3",
+  "embedding_runtime": "https://issuegate.eu.cc",
+  "analysis_api_base_url": "https://issuegate.eu.cc",
+  "model_weights_bundled": false,
+  "model_download_required_on_first_run": false,
+  "model_download_size": "0 bytes; provided by the IssueGate server",
+  "model_files": {},
+  "webview2_required": true,
+  "built_at_utc": "2026-11-10T08:25:39+00:00"
+}

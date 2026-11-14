@@ -1,0 +1,13 @@
+Verified live runtime files: 157
+Files fetched from the live container to repair local-source differences: 40
+Unlinked legacy download omitted: portfolio/downloads/IssueGate-Client-Source-v1.0.0.zip
+The full container file hash list, including the omitted legacy asset, is in SERVER_CONTAINER_APP_FILES.sha256.
+
+Revalidated 2026-11-14 by read-only SSH against the current production host:
+Container: issuegate-light-site-20261110
+Image: issuegate:live-recovery-v1.2.6-20261110
+Image ID: sha256:afc2aa215608f51f121e226fd412caa387573a5d215df03713b5e5821e33af8c
+Python: 3.12.16
+The 157 entries in SERVER_RUNTIME_PACKAGE_FILES.sha256 passed sha256sum -c inside the running container.
+The live Caddyfile SHA-256 matched deployment/Caddyfile.
+No server files were written, and no container was restarted.

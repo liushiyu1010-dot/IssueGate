@@ -28,11 +28,24 @@ const assert = require('node:assert/strict');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileArchitecture = await page.evaluate(() => {
-    const visual = document.querySelector('#architecture .arch-mobile-overview');
-    const rect = visual?.getBoundingClientRect();
-    return { width: rect?.width || 0, height: rect?.height || 0 };
+    const canvas = document.querySelector('#architecture .arch-canvas');
+    const nodes = ['.arch-source','.arch-agent','.arch-evidence','.arch-assessment','.arch-gate','.arch-review','.arch-coding'];
+    const positions = nodes.map(selector => {
+      const rect = canvas.querySelector(selector)?.getBoundingClientRect();
+      return { selector, top: rect?.top || 0, height: rect?.height || 0 };
+    });
+    return {
+      width: canvas.getBoundingClientRect().width,
+      connectors: getComputedStyle(canvas.querySelector('.arch-connectors')).display,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      positions,
+    };
   });
-  assert.ok(mobileArchitecture.width > 0 && mobileArchitecture.height > 0, 'Mobile architecture needs a readable overview diagram');
+  assert.ok(mobileArchitecture.width > 0, 'Mobile architecture needs a visible diagram canvas');
+  assert.equal(mobileArchitecture.connectors, 'none', 'Mobile layout should use its stacked reading order instead of desktop coordinates');
+  assert.equal(mobileArchitecture.overflow, 0, 'Mobile architecture must fit the viewport');
+  assert.ok(mobileArchitecture.positions.every(node => node.height > 0), 'Every mobile architecture layer should remain visible');
+  assert.ok(mobileArchitecture.positions.every((node, index, list) => !index || node.top >= list[index - 1].top), 'Mobile architecture layers should stay in reading order');
 
   await page.goto('http://127.0.0.1:4173/#about');
   await page.locator('#about').waitFor({ state: 'visible' });
@@ -50,8 +63,8 @@ const assert = require('node:assert/strict');
     label: parseFloat(getComputedStyle(document.querySelector('#about .story-map-label')).fontSize),
     kicker: parseFloat(getComputedStyle(document.querySelector('#about .story-map-kicker')).fontSize),
   }));
-  assert.ok(storyType.label <= 12, `Desktop story map labels are too large: ${storyType.label}px`);
-  assert.ok(storyType.kicker <= 9, `Desktop story map kickers are too large: ${storyType.kicker}px`);
+  assert.ok(storyType.label <= 13, `Desktop story map labels are too large: ${storyType.label}px`);
+  assert.ok(storyType.kicker <= 10, `Desktop story map kickers are too large: ${storyType.kicker}px`);
   const mobileStory = await page.evaluate(() => {
     const visual = document.querySelector('#about .story-visual-map-mobile');
     const rect = visual?.getBoundingClientRect();

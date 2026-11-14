@@ -87,7 +87,7 @@
     };
     if (eligible || (hasGuardrailBlock && hasCodeEvidence)) return {
       headline: '暂时不建议直接进入开发',
-      detail: 'Issue 已经找到一些代码依据，但最终开发准入检查没有放行，所以不能直接交给 Coding Agent。',
+        detail: '已找到该问题的部分代码依据，但最终开发准入检查尚未放行，因此暂不能交由 Coding Agent 继续实现。',
       next: '补齐实现目标、测试方式和验收条件，再重新检查。',
       tone: 'blocked',
     };
@@ -103,7 +103,7 @@
     const issue = {url: `https://github.com/${data.repository || ''}/issues/${data.issue_number || ''}`};
     const kinds = [...new Set(evidence.map(e => evidenceType(e, issue)))];
     const kindLabels = {current:'当前 Issue', comments:'评论', code:'源码', docs:'文档', history:'历史 Issue', other:'其他依据'};
-    const found = kinds.filter(Boolean).map(k => kindLabels[k] || k).join('、');
+    const found = kinds.filter(Boolean).map(k => kindLabels[k] || '其他依据').join('、');
     const capabilityCopy = {
       ready_for_coding: '这次要判断：已有代码依据是否足以进入开发。',
       conflicting_evidence: '这次要判断：不同证据是否一致，能不能直接定方案。',
@@ -117,6 +117,13 @@
       related_candidate_expected: data.result?.related_candidate_expected,
       possibly_related: data.possibly_related,
     });
+    const capabilityLabels = {
+      ready_for_coding: '开发准入判断',
+      needs_info: '信息充分性判断',
+      conflicting_evidence: '证据冲突',
+      related_candidate: '关联问题复核',
+      overdevelopment_risk: '过早开发风险',
+    };
     return {
       situation: `${data.repository || '未知仓库'} #${data.issue_number || ''}：${data.title || '未返回标题'}`,
       question: capabilityCopy[data.capability] || '这次要判断：当前信息是否足以安全进入下一步。',
@@ -124,7 +131,7 @@
       final: explanation.headline,
       finalDetail: explanation.detail,
       next: explanation.next,
-      capability: data.capability || '未返回',
+      capability: capabilityLabels[data.capability] || '案例背景',
       route: data.agent_route || '未返回',
     };
   }
@@ -178,8 +185,8 @@
       blocks.push(choose('本次分析建议暂不受理，最终处理仍需维护者复核。','The analysis recommends not proceeding at this time, subject to maintainer review.'));
     } else blocks.push(insufficient);
     const candidates = related(r);
-    if (candidates.length) blocks.push(choose('发现以下可能相关的 Issue（possibly related），关联关系仍需人工核验：','The following issues are possibly related; their relationship still needs human verification:'), candidates.map(p => '- #' + p.issue_number + ': ' + safeUrl(p.url)).join('\n'));
-    if (r.next_action) blocks.push(choose('下一步建议：','Suggested next step: ') + (actions[r.next_action]?.[en ? 1 : 0] || (en ? '(source wording) ' : '') + r.next_action));
+    if (candidates.length) blocks.push(choose('发现以下可能相关的 Issue，关联关系仍需人工核实：','The following issues are possibly related; their relationship still needs human verification:'), candidates.map(p => '- #' + p.issue_number + ': ' + safeUrl(p.url)).join('\n'));
+    if (r.next_action) blocks.push(choose('下一步建议：','Suggested next step: ') + (actions[r.next_action]?.[en ? 1 : 0] || (en ? '(source wording) ' + r.next_action : '请由维护者结合实际情况确认后续处理方式。')));
     if (texts(r.warnings).length) blocks.push(choose('本次分析包含待核验提示：','Analysis cautions (source wording):') + '\n' + texts(r.warnings).map(x => '- ' + x).join('\n'));
     return blocks.join('\n\n');
   }

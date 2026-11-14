@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import json
 from pathlib import Path
+import threading
 
 import pytest
 from fastapi.testclient import TestClient
@@ -31,6 +32,16 @@ def production_api(monkeypatch):
     import issuegate.api as api
 
     api = importlib.reload(api)
+    from types import SimpleNamespace
+
+    async def list_models():
+        return SimpleNamespace(
+            models=[SimpleNamespace(id="deepseek-flash")],
+            default_model="deepseek-flash",
+            llm_enabled=True,
+        )
+
+    monkeypatch.setattr(api, "configured_model_catalog", lambda: SimpleNamespace(list_models=list_models))
     try:
         yield api
     finally:
@@ -43,6 +54,32 @@ def production_api(monkeypatch):
 
 def _client(api) -> TestClient:
     return TestClient(api.app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize("limit", [0, -1])
+def test_ip_rate_limiter_allows_all_requests_when_limit_is_non_positive(limit):
+    from issuegate.api import _IpRateLimiter
+
+    limiter = _IpRateLimiter(limit, 60)
+
+    assert [limiter.allow("198.51.100.10") for _ in range(4)] == [True] * 4
+    assert limiter._entries == {}
+
+
+def test_ip_rate_limiter_enforces_positive_window_limit():
+    from issuegate.api import _IpRateLimiter
+
+    limiter = _IpRateLimiter(2, 60)
+
+    assert limiter.allow("198.51.100.10") is True
+    assert limiter.allow("198.51.100.10") is True
+    assert limiter.allow("198.51.100.10") is False
+    assert limiter.allow("198.51.100.11") is True
+
+
+def test_analysis_slots_remain_bounded_even_when_ip_limit_can_be_disabled(production_api):
+    assert production_api.MAX_CONCURRENT_ANALYSES >= 1
+    assert isinstance(production_api._analysis_slots, threading.BoundedSemaphore)
 
 
 def test_production_hides_interactive_api_documentation(production_api):

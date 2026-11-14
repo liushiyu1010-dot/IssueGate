@@ -3,10 +3,9 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # Install the project runtime from the same dependency manifest used by
-# local and Render deployments.  ``sentence-transformers`` remains available
-# for an explicitly enabled BGE-M3 provider; production defaults to BM25 via
-# ISSUEGATE_EMBEDDING=none so the container does not download model weights at
-# startup.
+# local and Render deployments. sentence-transformers provides the local
+# BGE-M3 provider; model weights are downloaded on first startup into the
+# mounted runtime data volume and reused on later restarts.
 COPY pyproject.toml README.md requirements.txt ./
 COPY issuegate ./issuegate
 COPY portfolio ./portfolio

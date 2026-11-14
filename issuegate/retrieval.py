@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 import asyncio
 import logging
+import time
 
 from issuegate.chunking import Chunk, chunk_text
 from issuegate.domain import Evidence, Issue
@@ -55,6 +56,12 @@ class HybridRetriever:
         self.semantic_enabled = (
             embedder is not None and bool(getattr(embedder, "is_ready", True))
         )
+        self.semantic_query_count = 0
+        self.vector_hit_count = 0
+        self.semantic_embedding_ms = 0
+        self.vector_search_ms = 0
+        self.semantic_query_cache_hits = 0
+        self.last_search_method = "none"
         self.rrf_k = rrf_k
         self.min_vector_score = min_vector_score
         self.top_k = top_k
@@ -154,8 +161,20 @@ class HybridRetriever:
     async def _vector(self, repository: str, query: str, kind: str | None, cutoff: datetime | None) -> tuple[list[str], dict[str, float]]:
         if self.embedder is None or not self.semantic_enabled:
             return [], {}
-        query_vec = (await self.embedder.embed([query]))[0]
+        embedding_started = time.perf_counter()
+        embed_query = getattr(self.embedder, "embed_query", None)
+        if callable(embed_query):
+            query_vec, cache_hit = await embed_query(query)
+            if cache_hit:
+                self.semantic_query_cache_hits += 1
+        else:
+            query_vec = (await self.embedder.embed([query]))[0]
+        self.semantic_embedding_ms += max(0, int((time.perf_counter() - embedding_started) * 1000))
+        vector_started = time.perf_counter()
         hits = self.vector.search(query_vec, repository=repository, kind=kind, cutoff=cutoff, k=self.vector_k)
+        self.vector_search_ms += max(0, int((time.perf_counter() - vector_started) * 1000))
+        self.semantic_query_count += 1
+        self.vector_hit_count += len(hits)
         ordered: list[str] = []
         scores: dict[str, float] = {}
         for hit in hits:
@@ -202,9 +221,13 @@ class HybridRetriever:
         elif use_vector:
             ordered_ids = vector_ids[:k]
             method_label = "vector"
-        else:
+        elif use_bm25:
             ordered_ids = bm25_ids[:k]
             method_label = "bm25"
+        else:
+            ordered_ids = []
+            method_label = "none"
+        self.last_search_method = method_label
 
         result: list[Evidence] = []
         for evidence_id in ordered_ids:

@@ -34,8 +34,10 @@ def test_render_blueprint_uses_docker_health_check_persistent_data_and_secrets()
     for key, value in (
         ("ISSUEGATE_ENV", "production"),
         ("ISSUEGATE_DATA_DIR", "/var/data"),
-        ("ISSUEGATE_EMBEDDING", "none"),
+        ("ISSUEGATE_EMBEDDING", "local"),
         ("ISSUEGATE_DISABLE_DEEPSEEK_SECRET_FILE", '"1"'),
+        ("ISSUEGATE_RATE_LIMIT_PER_IP", '"3"'),
+        ("ISSUEGATE_MAX_CONCURRENT_ANALYSES", '"2"'),
     ):
         assert f"key: {key}" in render
         assert f"value: {value}" in render

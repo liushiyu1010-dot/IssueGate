@@ -20,7 +20,7 @@ services:
       - key: ISSUEGATE_DATA_DIR
         value: /var/data
       - key: ISSUEGATE_EMBEDDING
-        value: none
+        value: local
       - key: ISSUEGATE_DISABLE_DEEPSEEK_SECRET_FILE
         value: "1"
       - key: ISSUEGATE_RATE_LIMIT_PER_IP

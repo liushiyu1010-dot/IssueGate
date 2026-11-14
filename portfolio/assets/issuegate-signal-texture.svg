@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <pattern id="signal-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r=".85" fill="#5B5C88" fill-opacity=".16"/>
+    </pattern>
+    <linearGradient id="signal-wash" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#5B5C88" stop-opacity=".12"/>
+      <stop offset=".55" stop-color="#5B5C88" stop-opacity="0"/>
+      <stop offset="1" stop-color="#47745F" stop-opacity=".08"/>
+    </linearGradient>
+    <mask id="signal-fade">
+      <linearGradient id="signal-mask-gradient" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="white" stop-opacity=".72"/>
+        <stop offset=".86" stop-color="black" stop-opacity="0"/>
+      </linearGradient>
+      <rect width="1200" height="760" fill="url(#signal-mask-gradient)"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="760" fill="url(#signal-wash)" opacity=".22"/>
+  <g mask="url(#signal-fade)">
+    <rect width="1200" height="760" fill="url(#signal-dots)" opacity=".34"/>
+    <path d="M16 604C166 502 256 554 366 446S616 264 736 352 972 508 1190 280" stroke="#5B5C88" stroke-opacity=".12" stroke-width="1"/>
+    <path d="M-30 652C132 542 256 616 388 494S642 312 772 404 1006 556 1232 332" stroke="#5B5C88" stroke-opacity=".07" stroke-width="1"/>
+    <path d="M1000 54L1000 708M1032 54L1032 708" stroke="#5B5C88" stroke-opacity=".05" stroke-width="1" stroke-dasharray="2 9"/>
+    <circle cx="736" cy="352" r="4" fill="#5B5C88" fill-opacity=".14"/>
+    <circle cx="736" cy="352" r="14" stroke="#5B5C88" stroke-opacity=".08"/>
+  </g>
+</svg>

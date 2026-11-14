@@ -7,6 +7,7 @@ import re
 import hashlib
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Callable, Literal
 
 import httpx
@@ -77,16 +78,16 @@ class DeepSeekClient:
         self.base_url = base_url.rstrip("/")
         self.transport = transport
         self.call_records: list[dict[str, object]] = []
-        self.stage_timeouts = {"retrieval": 30.0, "synthesis": 100.0}
+        self.stage_timeouts = {"retrieval": 90.0, "synthesis": 180.0}
 
     async def plan_retrieval(self, issue: Issue, clues: TechnicalClues) -> RetrievalPlan:
         prompt = self._prompt_with_schema(PLAN_PROMPT, RetrievalPlan)
-        payload = await self._json_response(prompt, json.dumps({"issue": issue.model_dump(mode="json"), "rule_clues": clues.model_dump()}, ensure_ascii=False), stage="retrieval")
-        try:
-            payload = self._normalize_retrieval(payload)
-            return RetrievalPlan.model_validate(payload)
-        except (ValidationError, ValueError, TypeError, json.JSONDecodeError) as exc:
-            raise ModelResponseError(f"DeepSeek retrieval JSON schema invalid: {self._safe_error_summary(exc)}") from exc
+        return await self._json_response(
+            prompt,
+            json.dumps({"issue": issue.model_dump(mode="json"), "rule_clues": clues.model_dump()}, ensure_ascii=False),
+            stage="retrieval",
+            validator=lambda payload: RetrievalPlan.model_validate(self._normalize_retrieval(payload)),
+        )
 
     async def synthesize(self, issue: Issue, evidence: list[Evidence], tool_records: list[dict[str, object]]) -> SynthesisDraft:
         payload = {
@@ -94,16 +95,12 @@ class DeepSeekClient:
             "evidence": [item.model_dump(mode="json") for item in evidence],
             "tool_records": tool_records,
         }
-        parsed = await self._json_response(
+        return await self._json_response(
             self._prompt_with_schema(SYNTHESIS_PROMPT, SynthesisDraft),
             json.dumps(payload, ensure_ascii=False),
             stage="synthesis",
             validator=SynthesisDraft.model_validate,
         )
-        try:
-            return SynthesisDraft.model_validate(parsed)
-        except ValidationError as exc:
-            raise ModelSchemaError(f"DeepSeek synthesis JSON schema invalid: {self._safe_error_summary(exc)}") from exc
 
     async def _json_response(
         self,
@@ -112,21 +109,52 @@ class DeepSeekClient:
         stage: str,
         validator: Callable[[object], object] | None = None,
     ) -> object:
-        # One regeneration shares the original stage deadline, not a fresh budget.
+        try:
+            return await self._json_response_impl(prompt, user_content, stage, validator)
+        except Exception as exc:
+            exc.call_records = [dict(record) for record in self.call_records]
+            raise
+
+    async def _json_response_impl(
+        self,
+        prompt: str,
+        user_content: str,
+        stage: str,
+        validator: Callable[[object], object] | None = None,
+    ) -> object:
+        # Transport retries and one corrective generation share the same stage
+        # deadline and three-request budget.
         stage_started = time.perf_counter()
         stage_requested_at = datetime.now(timezone.utc).isoformat()
         first_stage_record = len(self.call_records)
         deadline = time.perf_counter() + self.stage_timeouts[stage]
-        for generation in range(2):
+        attempt_state = {"attempts": 0}
+        corrections = 0
+        generation = 0
+        while True:
             remaining = deadline - time.perf_counter()
-            if remaining <= 0:
+            if remaining <= 0 or attempt_state["attempts"] >= 3:
                 self._record_outer_deadline(stage, stage_started, stage_requested_at, first_stage_record)
+                if attempt_state["attempts"] >= 3:
+                    raise ModelResponseError("DeepSeek 本阶段已达到最多 3 次请求，未能生成有效结果")
                 raise ModelResponseError("模型结构化生成超过阶段总时限，请稍后重试")
             try:
-                content = await asyncio.wait_for(self._call(prompt, user_content, stage=stage), remaining)
+                content = await asyncio.wait_for(
+                    self._call(prompt, user_content, stage=stage, _attempt_state=attempt_state, _deadline=deadline),
+                    remaining,
+                )
             except asyncio.TimeoutError as exc:
                 self._record_outer_deadline(stage, stage_started, stage_requested_at, first_stage_record)
                 raise ModelResponseError("模型结构化生成超过阶段总时限，请稍后重试") from exc
+            except ModelResponseError as exc:
+                if getattr(exc, "failure_reason", None) != "output_truncated":
+                    raise
+                if corrections >= 1 or attempt_state["attempts"] >= 3:
+                    raise ModelResponseError("DeepSeek 输出被截断，已用尽本阶段修正请求次数") from exc
+                corrections += 1
+                generation += 1
+                prompt += "\n上次输出因 token 上限被截断。请显著精简内容，只输出一个完整、可解析且符合原 Schema 的 JSON 对象；优先保留必填字段，不要 Markdown 或额外说明。"
+                continue
             text = content.strip().lstrip("\ufeff").strip()
             fence = re.fullmatch(r"```(?:json)?\s*\n?([\s\S]*?)\s*```", text, flags=re.IGNORECASE)
             if fence:
@@ -135,16 +163,13 @@ class DeepSeekClient:
                 # strict=False only tolerates literal control characters inside strings.
                 # It does not invent braces, quotes, fields, or evidence.
                 parsed = json.loads(text, strict=False)
-                if self.call_records:
-                    self.call_records[-1]["json_generation"] = generation + 1
-                    self.call_records[-1]["parse_status"] = "ok"
                 if validator is not None:
                     try:
-                        validator(parsed)
-                    except ValidationError as exc:
+                        validated = validator(parsed)
+                    except (ValidationError, ValueError, TypeError) as exc:
                         diagnostic = self._safe_error_summary(exc)
                         if self.call_records:
-                            self.call_records[-1].update({"parse_status": "schema_invalid", "schema_error": diagnostic})
+                            self.call_records[-1].update({"json_generation": generation + 1, "parse_status": "schema_invalid", "schema_error": diagnostic})
                         logger.warning(
                             "Model JSON schema validation failed: model=%s stage=%s generation=%d error=%s",
                             self.model,
@@ -152,22 +177,27 @@ class DeepSeekClient:
                             generation + 1,
                             diagnostic,
                         )
-                        if generation == 1:
+                        if corrections >= 1 or attempt_state["attempts"] >= 3:
                             label = "维护方案" if stage == "synthesis" else "检索规划"
                             raise ModelSchemaError(f"DeepSeek {label} JSON schema invalid: {diagnostic}") from exc
+                        corrections += 1
+                        generation += 1
                         prompt += "\n上次输出未通过 Schema 校验。请输出完整 JSON，必须包含所有必填字段；不要省略 decision、reply_draft 或其他必填字段。保持原 Schema 与证据要求。"
                         continue
-                return parsed
+                if self.call_records:
+                    self.call_records[-1].update({"json_generation": generation + 1, "parse_status": "ok"})
+                return validated if validator is not None else parsed
             except json.JSONDecodeError as exc:
                 diagnostic = {"line": exc.lineno, "column": exc.colno, "position": exc.pos}
                 if self.call_records:
                     self.call_records[-1].update({"json_generation": generation + 1, "parse_status": "invalid_json", "parse_error": diagnostic})
                 logger.warning("Model JSON parse failed: model=%s stage=%s generation=%d chars=%d line=%d column=%d", self.model, stage, generation + 1, len(text), exc.lineno, exc.colno)
-                if generation == 1:
+                if corrections >= 1 or attempt_state["attempts"] >= 3:
                     label = "维护方案" if stage == "synthesis" else "检索规划"
                     raise ModelResponseError(f"模型返回的{label}格式有误，自动重试后仍无法解析（第 {exc.lineno} 行，第 {exc.colno} 列）。请稍后重试。") from exc
+                corrections += 1
+                generation += 1
                 prompt += "\n上次输出未通过 JSON 语法解析。请基于原始输入重新输出一个完整 JSON 对象；正确转义引号、反斜杠和换行，不加代码块或解释。保持原 Schema 与证据要求。"
-        raise ModelResponseError("模型结构化生成失败")
 
     def _record_outer_deadline(
         self,
@@ -246,16 +276,25 @@ class DeepSeekClient:
         normalized["needs_retrieval"] = bool(needs_retrieval)
         return normalized
 
-    async def _call(self, system_prompt: str, user_content: str, stage: str = "synthesis") -> str:
+    async def _call(
+        self,
+        system_prompt: str,
+        user_content: str,
+        stage: str = "synthesis",
+        *,
+        _attempt_state: dict[str, int] | None = None,
+        _deadline: float | None = None,
+    ) -> str:
         if stage not in self.stage_timeouts:
             raise ValueError("Unknown model stage")
         started = time.perf_counter()
         requested_at = datetime.now(timezone.utc).isoformat()
-        attempt_state = {"attempts": 0}
+        attempt_state = _attempt_state if _attempt_state is not None else {"attempts": 0}
+        deadline = _deadline if _deadline is not None else started + self.stage_timeouts[stage]
         try:
             return await asyncio.wait_for(
-                self._request(system_prompt, user_content, stage, attempt_state),
-                timeout=self.stage_timeouts[stage],
+                self._request(system_prompt, user_content, stage, attempt_state, deadline),
+                timeout=max(0.001, deadline - time.perf_counter()),
             )
         except asyncio.TimeoutError as exc:
             self.call_records.append({
@@ -270,7 +309,14 @@ class DeepSeekClient:
                 f"DeepSeek {label}超过 {self.stage_timeouts[stage]:g} 秒总时限，已终止本次调用；请稍后重试"
             ) from exc
 
-    async def _request(self, system_prompt: str, user_content: str, stage: str, attempt_state: dict[str, int]) -> str:
+    async def _request(
+        self,
+        system_prompt: str,
+        user_content: str,
+        stage: str,
+        attempt_state: dict[str, int],
+        deadline: float,
+    ) -> str:
         body = {
             "model": self.model,
             "thinking": {"type": "disabled" if stage == "retrieval" else "enabled"},
@@ -289,12 +335,20 @@ class DeepSeekClient:
         started = time.perf_counter()
         first_request_record = len(self.call_records)
         requested_at = datetime.now(timezone.utc).isoformat()
-        timeout = httpx.Timeout(connect=10, read=120, write=30, pool=10)
+        timeout = httpx.Timeout(connect=10, read=60, write=30, pool=10)
+        max_requests = 3
         async with httpx.AsyncClient(base_url=self.base_url, headers={"Authorization": f"Bearer {self.api_key}"}, timeout=timeout, transport=self.transport) as client:
-            for attempt in range(2):
-                attempt_state["attempts"] = attempt + 1
+            while attempt_state["attempts"] < max_requests:
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0:
+                    last_error = httpx.ReadTimeout("stage deadline exceeded")
+                    break
+                attempt = attempt_state["attempts"]
+                attempt_state["attempts"] += 1
                 try:
                     requested_at = datetime.now(timezone.utc).isoformat()
+                    timeout = httpx.Timeout(connect=min(10, remaining), read=min(60, remaining), write=min(30, remaining), pool=min(10, remaining))
+                    client.timeout = timeout
                     response = await client.post("/chat/completions", json=body)
                     response.raise_for_status()
                     payload = response.json()
@@ -312,6 +366,7 @@ class DeepSeekClient:
                         "requested_at": requested_at,
                         "elapsed_ms": int((time.perf_counter() - started) * 1000),
                         "finish_reason": choice.get("finish_reason"),
+                        "status": "invalid_response",
                         "prompt_tokens": usage.get("prompt_tokens"),
                         "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens"),
                         "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens"),
@@ -325,18 +380,31 @@ class DeepSeekClient:
                     }
                     self.call_records.append(record)
                     if choice.get("finish_reason") == "length":
-                        raise ModelResponseError("DeepSeek 输出达到 token 上限而被截断，未作为完整方案返回")
-                    if choice.get("finish_reason") not in (None, "stop"):
+                        error = ModelResponseError("DeepSeek 输出达到 token 上限而被截断，未作为完整方案返回")
+                        error.failure_reason = "output_truncated"
+                        raise error
+                    if choice.get("finish_reason") != "stop":
                         raise ModelResponseError("DeepSeek 未正常完成文本生成")
+                    if not isinstance(payload, dict) or payload.get("model") != self.model:
+                        raise ModelResponseError("DeepSeek 返回的模型身份与所选模型不一致")
                     if not isinstance(content, str):
                         raise ModelResponseError("DeepSeek response content is empty")
+                    self.call_records[-1]["status"] = "succeeded"
                     return content.strip()
                 except (httpx.HTTPError, ValueError, TypeError, ModelResponseError) as exc:
                     last_error = exc
-                    if isinstance(exc, httpx.ReadTimeout) or (isinstance(exc, ModelResponseError) and "截断" in str(exc)):
-                        break
-                    retryable = not isinstance(exc, httpx.HTTPStatusError) or exc.response.status_code == 429 or exc.response.status_code >= 500
-                    if attempt == 0 and retryable:
+                    if isinstance(exc, httpx.HTTPStatusError):
+                        status = exc.response.status_code
+                        retryable = status in {408, 425, 429} or status >= 500
+                    else:
+                        retryable = isinstance(exc, (httpx.TimeoutException, httpx.NetworkError, ValueError))
+                    if attempt_state["attempts"] < max_requests and retryable:
+                        delay = self._retry_delay_seconds(attempt, exc)
+                        if delay > 0:
+                            remaining = deadline - time.perf_counter()
+                            if remaining <= 0:
+                                break
+                            await asyncio.sleep(min(delay, remaining))
                         continue
                     break
         if last_error is not None:
@@ -353,6 +421,25 @@ class DeepSeekClient:
             suffix = f" ({detail})" if detail else ""
             raise ModelResponseError(f"DeepSeek HTTP {last_error.response.status_code}{suffix}") from last_error
         raise ModelResponseError("DeepSeek request failed") from last_error
+
+    @staticmethod
+    def _retry_delay_seconds(attempt: int, error: Exception) -> float:
+        if isinstance(error, httpx.HTTPStatusError) and (
+            error.response.status_code in {408, 425, 429} or error.response.status_code >= 500
+        ):
+            retry_after = error.response.headers.get("retry-after")
+            if retry_after is not None:
+                try:
+                    return max(0.0, min(float(retry_after), 10.0))
+                except ValueError:
+                    try:
+                        retry_at = parsedate_to_datetime(retry_after)
+                        if retry_at.tzinfo is None:
+                            retry_at = retry_at.replace(tzinfo=timezone.utc)
+                        return max(0.0, min((retry_at - datetime.now(timezone.utc)).total_seconds(), 10.0))
+                    except (TypeError, ValueError, OverflowError):
+                        pass
+        return min(2.0, 0.25 * (2 ** attempt))
 
     def _record_request_failure(
         self,

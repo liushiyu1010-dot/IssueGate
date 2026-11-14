@@ -4,60 +4,89 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const out=process.env.ISSUEGATE_QA_OUTPUT || 'artifacts/final-polish';
 const normalize=text=>String(text||'').replace(/\s+/g,' ').trim();
-const arrowChars=/[\u2190-\u21ff\u27a1\u27f6\u2b05-\u2b07]/;
-const count=(text,pattern)=>[...String(text).matchAll(pattern)].length;
 async function assertHomePresentation(page){
-  const journeyRoot=page.locator('#home .flow');
-  const journey=normalize(await journeyRoot.innerText());
-  for(const label of ['提交 GitHub Issue','查找真实依据','判断信息是否足够','开发准入检查','告诉你下一步怎么办']){
-    assert.match(journey,new RegExp(label),`Product Journey missing user-language step: ${label}`);
-  }
-  assert.equal(await journeyRoot.locator('.journey-stage').count(),3,'Product Journey must contain exactly three journey-stage nodes');
-  const home=normalize(await page.locator('#home').innerText());
-  assert.match(home,/这个 Issue 现在真的准备好开发了吗？/,'Product Journey missing the core readiness question');
-  assert.match(journey,/needs_info|需要补充信息/,'Product Journey missing the needs_info outcome branch');
-  assert.match(journey,/HITL|人工确认|需要人工处理|需要人工确认/,'Product Journey missing the HITL/manual-review outcome branch');
-  assert.match(journey,/ready_for_coding|允许进入开发/,'Product Journey missing the ready_for_coding outcome branch');
-  assert.doesNotMatch(journey,arrowChars,'Product Journey contains a visible Unicode arrow; use CSS connectors instead');
+  const homepage=page.locator('#home .home-rebuild');
+  assert.equal(await homepage.count(),1,'Homepage must expose one semantic home-rebuild root');
+  await homepage.waitFor({state:'visible'});
+  await homepage.locator('.home-rebuild-hero').waitFor({state:'visible'});
+  await homepage.locator('.home-rebuild-visual').waitFor({state:'visible'});
+  const heading=homepage.locator('h1').first();
+  await heading.waitFor({state:'visible'});
+  assert.match(normalize(await heading.innerText()),/先看证据，\s*再开始开发。/,'Homepage headline must be the approved evidence-first message');
+  assert.equal(await page.locator('.home-reference-poster, .home-reference-hotspot').count(),0,'Homepage must not use a bitmap poster or hotspot overlay');
+  assert.equal(await homepage.locator('img').count(),0,'Homepage must use semantic HTML and inline SVG instead of bitmap images');
+  assert.ok(await homepage.locator('svg').count()>0,'Homepage visual should use inline SVG content');
 
-  const whyRoot=page.locator('#home .why');
-  const why=normalize(await whyRoot.innerText());
-  assert.match(why,/Coding Agent 最危险的问题.*在信息还不够的时候就开始写代码。/,'Why section missing the core value sentence');
-  assert.match(why,/Issue (?:不完整|描述不完整)/,'Why section missing the incomplete-Issue scenario');
-  assert.match(why,/相关代码\s*≠\s*修改依据/,'Why section missing the code-evidence scenario');
-  assert.match(why,/模型建议\s*≠\s*开发许可/,'Why section missing the model-advice scenario');
-  for(const marker of ['问题','风险','IssueGate']){
-    assert.ok(count(why,new RegExp(marker,'g'))>=3,`Why section must expose three ${marker} scenario markers`);
+  const evidence=homepage.locator('.home-evidence-card');
+  await evidence.waitFor({state:'visible'});
+  const evidenceText=normalize(await evidence.innerText());
+  assert.match(evidenceText,/源证据|来源证据|source evidence/i,'Homepage evidence card must identify source evidence');
+  assert.ok(await evidence.locator('.evidence-sheet').count()>=3,'Homepage evidence card must show multiple evidence sheets');
+  for(const label of ['源码','文档','历史 Issue'])assert.match(evidenceText,new RegExp(label),`Homepage evidence card missing ${label}`);
+
+  const preflight=homepage.locator('.home-preflight-card');
+  await preflight.waitFor({state:'visible'});
+  const preflightText=normalize(await preflight.innerText());
+  assert.match(preflightText,/开发前检查|预检清单|准入清单|preflight/i,'Homepage must show the 开发前检查 card');
+  assert.ok(preflightText.length>30,'Homepage preflight card must show actual checklist content');
+
+  const caseRecord=homepage.locator('.home-case-record');
+  await caseRecord.waitFor({state:'visible'});
+  const caseText=normalize(await homepage.locator('.home-case').innerText());
+  assert.match(caseText,/pandas-dev\s*\/\s*pandas/i,'Homepage decision record must name pandas-dev/pandas');
+  assert.match(caseText,/#58296/,'Homepage decision record must name issue #58296');
+  assert.match(caseText,/冻结|只读|frozen/i,'Homepage decision record must be identified as frozen');
+
+  const metrics=homepage.locator('.home-metrics');
+  await metrics.waitFor({state:'visible'});
+  const metricsText=normalize(await metrics.innerText());
+  assert.match(metricsText,/\b22\b/,'Homepage metrics must include 22');
+  assert.match(metricsText,/92\.9%/,'Homepage metrics must include 92.9%');
+  assert.match(metricsText,/5\s*\/\s*5/,'Homepage metrics must include 5/5');
+
+  const steps=homepage.locator('.home-three-steps');
+  await steps.waitFor({state:'visible'});
+  const stepItems=steps.locator(':scope > *');
+  assert.equal(await stepItems.count(),3,'Homepage process must contain exactly three steps');
+  for(const step of await stepItems.all()){
+    assert.ok(normalize(await step.innerText()).length>=8,'Each homepage process step must contain meaningful text');
   }
-  const scenarios=whyRoot.locator('.why-scenario');
-  assert.equal(await scenarios.count(),3,'Why section must contain exactly three why-scenario nodes');
-  for(let i=0;i<3;i++){
-    const scenario=normalize(await scenarios.nth(i).innerText());
-    for(const marker of ['问题','风险','IssueGate 对策']){
-      assert.match(scenario,new RegExp(marker),`Why scenario ${i+1} missing explicit ${marker} label`);
+
+  for(const mode of ['live','replay']){
+    const cta=homepage.locator(`a[data-mode="${mode}"][href="#demo"]`).first();
+    await cta.waitFor({state:'visible'});
+  }
+  await homepage.locator('.home-final-cta').waitFor({state:'visible'});
+
+  const originalViewport=page.viewportSize();
+  try{
+    for(const width of [1440,1024,768,390]){
+      await page.setViewportSize({width,height:originalViewport?.height||1000});
+      const layout=await page.evaluate(()=>{
+        const root=document.querySelector('#home .home-rebuild');
+        return {viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,homeWidth:root?.getBoundingClientRect().width||0};
+      });
+      assert.equal(layout.documentWidth,layout.viewportWidth,`Homepage must not overflow horizontally at ${width}px`);
+      assert.ok(layout.homeWidth>0&&layout.homeWidth<=width,`Homepage must fit the ${width}px viewport`);
     }
-  }
-  const takeaway=whyRoot.locator('.why-takeaway');
-  assert.equal(await takeaway.count(),1,'Why section must contain one why-takeaway flow');
-  const takeawayText=normalize(await takeaway.innerText());
-  for(const marker of ['模糊 Issue','真实证据','开发准入','安全进入开发']){
-    assert.match(takeawayText,new RegExp(marker),`Why takeaway missing: ${marker}`);
+  }finally{
+    if(originalViewport)await page.setViewportSize(originalViewport);
   }
 }
 async function assertArchitecturePresentation(page){
   const board=page.locator('#architecture .arch-board');
   const architecture=normalize(await board.innerText());
-  assert.match(architecture,/Agent Core/,'Architecture canvas missing the Agent Core label');
+  assert.match(architecture,/单智能体状态机/,'Architecture canvas missing the single-agent state-machine label');
   for(const label of ['观察','规划','检索','评估','决策']){
     assert.match(architecture,new RegExp(label),`Architecture Agent Core missing pipeline stage: ${label}`);
   }
-  for(const label of ['BM25','BGE-M3','Hybrid RRF','Evidence Snapshot']){
+  for(const label of ['BM25','BGE-M3','Hybrid RRF','证据快照']){
     assert.match(architecture,new RegExp(label),`Architecture RAG layer missing: ${label}`);
   }
   for(const [label,pattern] of [['GitHub Issue','GitHub Issue'],['评论','评论'],['文档','文档'],['源码','源码|源代码'],['历史 Issue','历史 Issue']]){
     assert.match(architecture,new RegExp(pattern),`Architecture source node missing: ${label}`);
   }
-  for(const label of ['Safety','Admission','Guardrail','HITL']){
+  for(const label of ['安全与准入','确定性准入规则','HITL']){
     assert.match(architecture,new RegExp(label),`Architecture safety/admission label missing: ${label}`);
   }
   assert.match(architecture,/需要人工处理|需要人工复核/,'Architecture missing the manual-handling primary output');
@@ -102,7 +131,7 @@ async function assertArchitecturePresentation(page){
   if(!process.env.QA_BEFORE){
     await page.locator('.mode-btn[data-mode=replay]').click();
     await page.locator('#analysis-results').waitFor({state:'visible'});
-    assert.match(await page.locator('#workspace-mode-label').textContent(),/FROZEN REPLAY|冻结案例 \/ Replay/);
+    assert.match(await page.locator('#workspace-mode-label').textContent(),/示例回放/);
     for(const [width,height] of [[1920,1080],[1600,900],[1440,900],[1366,768],[1024,768],[390,844]]){
       await page.setViewportSize({width,height});
       const layout=await page.evaluate(()=>{

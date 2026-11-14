@@ -80,7 +80,7 @@ async def test_total_deadline_cancels_slow_workflow():
 
 def test_model_workflow_has_budget_for_two_slow_model_stages():
     agent = IssueGateAgent(None, deepseek=FakeDeepSeek())
-    assert agent.max_elapsed_seconds == 180
+    assert agent.max_elapsed_seconds == 360
     assert IssueGateAgent(None).max_elapsed_seconds == 45
     assert IssueGateAgent(None, deepseek=FakeDeepSeek(), max_elapsed_seconds=7).max_elapsed_seconds == 7
 
@@ -241,47 +241,36 @@ async def test_model_cannot_route_duplicate_without_verified_duplicate_signal():
 
 
 @pytest.mark.asyncio
-async def test_schema_failure_uses_explicit_rule_fallback_without_maintenance_plan():
+async def test_schema_failure_is_propagated_instead_of_returning_rule_analysis():
     issue = Issue(owner="a", repo="b", number=13, title="Export crashes", body="TypeError", url="https://github.com/a/b/issues/13")
 
     class BrokenSynthesis(FakeDeepSeek):
         async def synthesize(self, issue, evidence, tool_records):
             raise ModelSchemaError("DeepSeek synthesis JSON schema invalid: decision(missing)")
 
-    result = await IssueGateAgent(FakeTools(issue), deepseek=BrokenSynthesis()).analyze(str(issue.url))
-
-    assert result.analysis_mode is AnalysisMode.RULE_FALLBACK
-    assert result.maintenance_plan is None
-    assert any("Schema" in warning for warning in result.warnings)
+    with pytest.raises(ModelSchemaError, match="decision"):
+        await IssueGateAgent(FakeTools(issue), deepseek=BrokenSynthesis()).analyze(str(issue.url))
 
 
 @pytest.mark.asyncio
-async def test_synthesis_response_failure_uses_rule_fallback_without_maintenance_plan():
+async def test_synthesis_response_failure_is_propagated_instead_of_returning_rules():
     issue = Issue(owner="a", repo="b", number=14, title="Export crashes", body="TypeError", url="https://github.com/a/b/issues/14")
 
     class BrokenSynthesis(FakeDeepSeek):
         async def synthesize(self, issue, evidence, tool_records):
             raise ModelResponseError("模型返回结构化内容失败")
 
-    result = await IssueGateAgent(FakeTools(issue), deepseek=BrokenSynthesis()).analyze(str(issue.url))
-
-    assert result.analysis_mode is AnalysisMode.RULE_FALLBACK
-    assert result.maintenance_plan is None
-    assert any("DeepSeek" in warning and "规则分析" in warning and "维护方案" in warning for warning in result.warnings)
-    assert any("模型返回结构化内容失败" in warning for warning in result.warnings)
+    with pytest.raises(ModelResponseError, match="模型返回结构化内容失败"):
+        await IssueGateAgent(FakeTools(issue), deepseek=BrokenSynthesis()).analyze(str(issue.url))
 
 
 @pytest.mark.asyncio
-async def test_retrieval_planning_response_failure_uses_rule_retrieval_and_analysis():
+async def test_retrieval_planning_failure_is_propagated_instead_of_rule_search():
     issue = Issue(owner="a", repo="b", number=15, title="Export crashes", body="TypeError", url="https://github.com/a/b/issues/15")
 
     class BrokenPlanning(FakeDeepSeek):
         async def plan_retrieval(self, issue, clues):
             raise ModelResponseError("模型检索规划暂不可用")
 
-    result = await IssueGateAgent(FakeTools(issue), deepseek=BrokenPlanning()).analyze(str(issue.url))
-
-    assert result.analysis_mode is AnalysisMode.RULE_FALLBACK
-    assert result.maintenance_plan is None
-    assert any("DeepSeek" in warning and "规则检索" in warning for warning in result.warnings)
-    assert any(record["tool"] == "code" for record in result.tool_trace)
+    with pytest.raises(ModelResponseError, match="模型检索规划暂不可用"):
+        await IssueGateAgent(FakeTools(issue), deepseek=BrokenPlanning()).analyze(str(issue.url))

@@ -1,0 +1,35 @@
+{
+  "product": "IssueGate",
+  "backup_type": "complete-source",
+  "generated_utc": "2026-11-10T13:34:45.220253+00:00",
+  "source_root": "E:\\大模型\\IssueGate｜GitHub Issue 智能分诊与开发准入助手",
+  "git_remote": "https://github.com/liushiyu1010-dot/IssueGate.git",
+  "git_branch": "codex/2026-10-09-project-intro-visual-polish",
+  "git_commit": "f9eb56e30799b1cf64705d7478e53fda18119596",
+  "git_worktree_dirty": true,
+  "file_count": 501,
+  "semantic_retrieval": {
+    "provider": "BAAI/bge-m3",
+    "dimension": 1024,
+    "dependency": "sentence-transformers>=3,<4",
+    "weights_bundled": false,
+    "download_on_first_run": true
+  },
+  "archive": "IssueGate-Website-Source-v1.2.6.zip",
+  "dependency_lock": "requirements-lock.txt",
+  "dependency_lock_source": "软件客户端/requirements-lock.txt; Python 3.12; web + desktop + dev inputs",
+  "desktop_release": {
+    "version": "1.2.6",
+    "filename": "IssueGate-Desktop-v1.2.6-windows-x64.exe",
+    "size_bytes": 101551257,
+    "sha256": "79007b2ce954541ade66c9eb3138f092f02553db74df3f8c636bbc608ce342cc",
+    "server_side_model_weights": true
+  },
+  "excluded_release_assets": [
+    "portfolio/downloads/IssueGate-Client-Source-v1.0.0.zip",
+    "portfolio/downloads/IssueGate-Desktop-v1.0.0-windows-x64.exe",
+    "portfolio/downloads/IssueGate-Desktop-v1.2.0-windows-x64.exe"
+  ],
+  "website_runtime_assets_synced_from": "https://issuegate.eu.cc",
+  "cloudflare_injected_beacon_in_index_html": false
+}

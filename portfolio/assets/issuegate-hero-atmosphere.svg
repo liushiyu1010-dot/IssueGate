@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" fill="none">
+  <defs>
+    <linearGradient id="wash" x1="120" y1="40" x2="1060" y2="780" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6669A8" stop-opacity=".18"/>
+      <stop offset=".48" stop-color="#8E8FC4" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#4C8A72" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="80" y1="700" x2="1120" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4C8A72" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#6669A8" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#6669A8" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="microgrid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#6669A8" stroke-opacity=".09" stroke-width="1"/>
+      <circle cx="0.8" cy="0.8" r="1" fill="#6669A8" fill-opacity=".15"/>
+    </pattern>
+    <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="28" r=".8" fill="#fff" fill-opacity=".18"/>
+      <circle cx="68" cy="16" r=".65" fill="#6669A8" fill-opacity=".14"/>
+      <circle cx="98" cy="82" r=".7" fill="#fff" fill-opacity=".16"/>
+      <circle cx="34" cy="103" r=".6" fill="#4C8A72" fill-opacity=".12"/>
+    </pattern>
+    <mask id="fade">
+      <radialGradient id="fade-grad" cx="50%" cy="45%" r="70%">
+        <stop offset=".18" stop-color="white"/>
+        <stop offset=".84" stop-color="white" stop-opacity=".35"/>
+        <stop offset="1" stop-color="black" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="1200" height="860" fill="url(#fade-grad)"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="860" fill="url(#wash)"/>
+  <g mask="url(#fade)">
+    <rect width="1200" height="860" fill="url(#microgrid)" opacity=".66"/>
+    <rect width="1200" height="860" fill="url(#grain)" opacity=".72"/>
+    <g stroke="url(#trace)" stroke-width="1.2">
+      <path d="M-70 650C170 510 260 752 512 560S820 232 1270 122"/>
+      <path d="M-82 682C170 542 272 782 524 590S840 262 1282 152" opacity=".54"/>
+      <path d="M-98 714C160 575 286 812 536 620S860 294 1294 184" opacity=".32"/>
+    </g>
+    <g stroke="#6669A8" stroke-opacity=".18">
+      <circle cx="606" cy="402" r="236" stroke-width="1" stroke-dasharray="2 12"/>
+      <circle cx="606" cy="402" r="294" stroke-width="1" stroke-dasharray="1 18"/>
+      <circle cx="606" cy="402" r="348" stroke-width="1" stroke-dasharray="1 24"/>
+    </g>
+    <g fill="#6669A8" fill-opacity=".28">
+      <circle cx="606" cy="166" r="2.2"/><circle cx="842" cy="402" r="2.2"/><circle cx="606" cy="638" r="2.2"/><circle cx="370" cy="402" r="2.2"/>
+    </g>
+    <g stroke="#4C8A72" stroke-opacity=".26" stroke-width="1">
+      <path d="M606 86V124M606 680V718M290 402H328M884 402H922"/>
+      <path d="M392 188L420 216M820 188L792 216M392 616L420 588M820 616L792 588"/>
+    </g>
+  </g>
+</svg>
